@@ -1733,9 +1733,34 @@ function postaviZum() {
 // POVEZIVANJE DOGADAJA I POCETNI IZRACUN
 // ==========================================
 
+function azurirajMaterijal(selectEl, inputEl, fokusiraj = false) {
+  if (selectEl.value === "manual") {
+    inputEl.disabled = false;
+    if (fokusiraj) {
+      inputEl.focus();
+      inputEl.select();
+    }
+  } else {
+    inputEl.value = selectEl.value;
+    inputEl.disabled = true;
+  }
+}
+
 function poveziKalkulator(sekcijaId, gumbId, funkcija) {
   document.getElementById(gumbId).addEventListener("click", funkcija);
   const sekcija = document.getElementById(sekcijaId);
+
+  const matSelect = sekcija.querySelector(".mat-select");
+  const gusInput = sekcija.querySelector('input[id$="-gus"]');
+
+  if (matSelect && gusInput) {
+    azurirajMaterijal(matSelect, gusInput, false);
+    matSelect.addEventListener("change", () => {
+      azurirajMaterijal(matSelect, gusInput, true);
+      funkcija();
+    });
+  }
+
   sekcija.querySelectorAll("input").forEach((unos) => {
     unos.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
@@ -1743,6 +1768,7 @@ function poveziKalkulator(sekcijaId, gumbId, funkcija) {
       }
     });
   });
+
   funkcija();
 }
 
