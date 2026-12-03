@@ -192,6 +192,15 @@ function crtajKoordinatniSustav(ctx, cx, cy, naslov, opis1, opis2 = null) {
   }
 }
 
+function crtajSlikuUOkvir(ctx, img, x, y, maxW, maxH) {
+  const omjer = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+  const w = img.naturalWidth * omjer;
+  const h = img.naturalHeight * omjer;
+  const dx = x + (maxW - w) / 2;
+  const dy = y + (maxH - h) / 2;
+  ctx.drawImage(img, dx, dy, w, h);
+}
+
 // ==========================================
 // 1. PRAVOKUTNI RAVNI KANAL
 // ==========================================
@@ -204,30 +213,38 @@ function crtajKanal(A, B, C) {
 
   const crvena = "red";
   const siva = "#555555";
+  const osBoja = "#888888";
 
   const x1p = 48, y1p = 105, x2p = 280, y2p = 255;
+  const cy = (y1p + y2p) / 2;
+
+  linija(ctx, x1p - 14, cy, x2p + 14, cy, osBoja, 1, [10, 4, 2, 4]);
   pravokutnik(ctx, x1p, y1p, x2p, y2p, crvena, 3);
 
   const x1b = 350, y1b = 105, x2b = 430, y2b = 255;
+  const cxB = (x1b + x2b) / 2;
+
+  linija(ctx, x1b - 10, cy, x2b + 10, cy, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, cxB, y1b - 10, cxB, y2b + 10, osBoja, 1, [10, 4, 2, 4]);
   pravokutnik(ctx, x1b, y1b, x2b, y2b, crvena, 3);
 
   const ykc = 295;
   linija(ctx, x1p, y2p, x1p, ykc + 8, siva, 1);
   linija(ctx, x2p, y2p, x2p, ykc + 8, siva, 1);
   strelica(ctx, x1p, ykc, x2p, ykc, siva, 1, true);
-  tekst(ctx, (x1p + x2p) / 2, ykc - 13, `C=${fmtDim(C)} mm`, siva, "bold 11px Arial");
+  tekst(ctx, (x1p + x2p) / 2, ykc - 13, `C = ${fmtDim(C)}`, siva, "bold 11px Arial");
 
   const ykb = 295;
   linija(ctx, x1b, y2b, x1b, ykb + 8, siva, 1);
   linija(ctx, x2b, y2b, x2b, ykb + 8, siva, 1);
   strelica(ctx, x1b, ykb, x2b, ykb, siva, 1, true);
-  tekst(ctx, (x1b + x2b) / 2, ykb - 13, `B=${fmtDim(B)} mm`, siva, "bold 11px Arial");
+  tekst(ctx, cxB, ykb - 13, `B = ${fmtDim(B)}`, siva, "bold 11px Arial");
 
   const xka = 480;
   linija(ctx, x2b, y1b, xka + 8, y1b, siva, 1);
   linija(ctx, x2b, y2b, xka + 8, y2b, siva, 1);
   strelica(ctx, xka, y1b, xka, y2b, siva, 1, true);
-  tekst(ctx, xka - 12, (y1b + y2b) / 2, `A=${fmtDim(A)} mm`, siva, "bold 11px Arial", 90);
+  tekst(ctx, xka - 12, cy, `A = ${fmtDim(A)}`, siva, "bold 11px Arial", 90);
 }
 
 function izracunajKanal() {
@@ -266,10 +283,13 @@ function crtajKoljeno(A, B, W, H, R, kut) {
 
   const crvena = "red";
   const siva = "#555555";
+  const osBoja = "#888888";
+
   const cx = 205;
   const cy = 245;
   const rVanjski = 150;
   const rUnutarnji = 85;
+  const rSrednji = (rVanjski + rUnutarnji) / 2;
 
   ctx.save();
   ctx.strokeStyle = crvena;
@@ -280,50 +300,67 @@ function crtajKoljeno(A, B, W, H, R, kut) {
   ctx.beginPath();
   ctx.arc(cx, cy, rUnutarnji, -Math.PI / 2, Math.PI, true);
   ctx.stroke();
+
+  ctx.strokeStyle = osBoja;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([10, 4, 2, 4]);
+  ctx.beginPath();
+  ctx.arc(cx, cy, rSrednji, -Math.PI / 2, Math.PI, true);
+  ctx.stroke();
   ctx.restore();
 
   strelica(ctx, cx, cy, cx - rUnutarnji * 0.707, cy - rUnutarnji * 0.707, siva, 1, false);
-  tekst(ctx, cx + 24, cy - 30, `R=${fmtDim(R)} mm`, siva, "bold 10px Arial");
+  tekst(ctx, cx + 24, cy - 30, `R = ${fmtDim(R)}`, siva, "bold 10px Arial");
   tekst(ctx, cx - 122, cy - 122, `${fmtDim(kut)}°`, siva, "bold 11px Arial");
 
   const xAvan = cx - rVanjski;
   const xAunu = cx - rUnutarnji;
+  const xAsre = (xAvan + xAunu) / 2;
   const yAdno = cy + 75;
   linija(ctx, xAvan, cy, xAvan, yAdno, crvena, 3);
   linija(ctx, xAunu, cy, xAunu, yAdno, crvena, 3);
   linija(ctx, xAvan, yAdno, xAunu, yAdno, crvena, 3);
   linija(ctx, xAvan, cy, xAunu, cy, crvena, 1);
+  linija(ctx, xAsre, cy, xAsre, yAdno + 8, osBoja, 1, [10, 4, 2, 4]);
 
   const xPoc = cx;
   const xKraj = cx + 75;
+  const yBsre = cy - rSrednji;
   linija(ctx, xPoc, cy - rVanjski, xKraj, cy - rVanjski, crvena, 3);
   linija(ctx, xPoc, cy - rUnutarnji, xKraj, cy - rUnutarnji, crvena, 3);
   linija(ctx, xKraj, cy - rVanjski, xKraj, cy - rUnutarnji, crvena, 3);
   linija(ctx, xPoc, cy - rVanjski, xPoc, cy - rUnutarnji, crvena, 1);
+  linija(ctx, xPoc, yBsre, xKraj + 8, yBsre, osBoja, 1, [10, 4, 2, 4]);
 
   linija(ctx, xAvan, cy, 20, cy, siva, 1);
   linija(ctx, xAvan, yAdno, 20, yAdno, siva, 1);
   strelica(ctx, 26, cy, 26, yAdno, siva, 1, true);
-  tekst(ctx, 14, (cy + yAdno) / 2, `A=${fmtDim(A)} mm`, siva, "bold 10px Arial", 90);
+  tekst(ctx, 14, (cy + yAdno) / 2, `A = ${fmtDim(A)}`, siva, "bold 10px Arial", 90);
 
   linija(ctx, xPoc, cy - rVanjski, xPoc, 52, siva, 1);
   linija(ctx, xKraj, cy - rVanjski, xKraj, 52, siva, 1);
   strelica(ctx, xPoc, 60, xKraj, 60, siva, 1, true);
-  tekst(ctx, (xPoc + xKraj) / 2, 47, `B=${fmtDim(B)} mm`, siva, "bold 10px Arial");
+  tekst(ctx, (xPoc + xKraj) / 2, 47, `B = ${fmtDim(B)}`, siva, "bold 10px Arial");
 
   linija(ctx, xAvan, yAdno, xAvan, 368, siva, 1);
   linija(ctx, xAunu, yAdno, xAunu, 368, siva, 1);
   strelica(ctx, xAvan, 360, xAunu, 360, siva, 1, true);
-  tekst(ctx, (xAvan + xAunu) / 2, 347, `W=${fmtDim(W)} mm`, siva, "bold 10px Arial");
+  tekst(ctx, xAsre, 347, `W = ${fmtDim(W)}`, siva, "bold 10px Arial");
 
-  pravokutnik(ctx, 365, cy - rVanjski, 445, yAdno, crvena, 3);
-  linija(ctx, 365, cy - rUnutarnji, 445, cy - rUnutarnji, crvena, 2, [10, 6]);
-  linija(ctx, 365, cy, 445, cy, crvena, 1);
+  const xr1 = 365;
+  const xr2 = 445;
+  const cxSide = (xr1 + xr2) / 2;
 
-  linija(ctx, 365, yAdno, 365, 368, siva, 1);
-  linija(ctx, 445, yAdno, 445, 368, siva, 1);
-  strelica(ctx, 365, 360, 445, 360, siva, 1, true);
-  tekst(ctx, 405, 347, `H=${fmtDim(H)} mm`, siva, "bold 10px Arial");
+  linija(ctx, cxSide, cy - rVanjski - 8, cxSide, yAdno + 8, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, xr1 - 8, yBsre, xr2 + 8, yBsre, osBoja, 1, [10, 4, 2, 4]);
+  pravokutnik(ctx, xr1, cy - rVanjski, xr2, yAdno, crvena, 3);
+  linija(ctx, xr1, cy - rUnutarnji, xr2, cy - rUnutarnji, crvena, 2, [10, 6]);
+  linija(ctx, xr1, cy, xr2, cy, crvena, 1);
+
+  linija(ctx, xr1, yAdno, xr1, 368, siva, 1);
+  linija(ctx, xr2, yAdno, xr2, 368, siva, 1);
+  strelica(ctx, xr1, 360, xr2, 360, siva, 1, true);
+  tekst(ctx, cxSide, 347, `H = ${fmtDim(H)}`, siva, "bold 10px Arial");
 }
 
 function izracunajKoljeno() {
@@ -394,25 +431,25 @@ function crtajPravPrijelaz(A1, B1, A2, B2, L, L1, L2) {
     linija(ctx, tx, tyRef - 3, tx, ykl - 8, siva, 1);
   });
   strelica(ctx, x0, ykl, x1, ykl, siva, 1, true);
-  tekst(ctx, (x0 + x1) / 2, ykl - 13, `L1=${fmtDim(L1)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x0 + x1) / 2, ykl - 13, `L1 = ${fmtDim(L1)}`, siva, "bold 10px Arial");
 
   strelica(ctx, x1, ykl, x2, ykl, siva, 1, true);
-  tekst(ctx, (x1 + x2) / 2, ykl - 13, `L=${fmtDim(L)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x1 + x2) / 2, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 10px Arial");
 
   strelica(ctx, x2, ykl, x3, ykl, siva, 1, true);
-  tekst(ctx, (x2 + x3) / 2, ykl - 13, `L2=${fmtDim(L2)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x2 + x3) / 2, ykl - 13, `L2 = ${fmtDim(L2)}`, siva, "bold 10px Arial");
 
   const xkb1 = 35;
   linija(ctx, x0, yb1t, xkb1 - 8, yb1t, siva, 1);
   linija(ctx, x0, yb1b, xkb1 - 8, yb1b, siva, 1);
   strelica(ctx, xkb1, yb1t, xkb1, yb1b, siva, 1, true);
-  tekst(ctx, xkb1 - 12, cyTop, `B1=${fmtDim(B1)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkb1 - 12, cyTop, `B1 = ${fmtDim(B1)}`, siva, "bold 10px Arial", 90);
 
   const xkb2 = 348;
   linija(ctx, x3, yb2t, xkb2 + 8, yb2t, siva, 1);
   linija(ctx, x3, yb2b, xkb2 + 8, yb2b, siva, 1);
   strelica(ctx, xkb2, yb2t, xkb2, yb2b, siva, 1, true);
-  tekst(ctx, xkb2 - 12, cyTop, `B2=${fmtDim(B2)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkb2 - 12, cyTop, `B2 = ${fmtDim(B2)}`, siva, "bold 10px Arial", 90);
 
   const ya1t = cyBot - A1h, ya1b = cyBot + A1h;
   const ya2t = cyBot - A2h, ya2b = cyBot + A2h;
@@ -427,13 +464,13 @@ function crtajPravPrijelaz(A1, B1, A2, B2, L, L1, L2) {
   linija(ctx, x0, ya1t, xka1 - 8, ya1t, siva, 1);
   linija(ctx, x0, ya1b, xka1 - 8, ya1b, siva, 1);
   strelica(ctx, xka1, ya1t, xka1, ya1b, siva, 1, true);
-  tekst(ctx, xka1 - 12, cyBot, `A1=${fmtDim(A1)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xka1 - 12, cyBot, `A1 = ${fmtDim(A1)}`, siva, "bold 10px Arial", 90);
 
   const xka2 = 348;
   linija(ctx, x3, ya2t, xka2 + 8, ya2t, siva, 1);
   linija(ctx, x3, ya2b, xka2 + 8, ya2b, siva, 1);
   strelica(ctx, xka2, ya2t, xka2, ya2b, siva, 1, true);
-  tekst(ctx, xka2 - 12, cyBot, `A2=${fmtDim(A2)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xka2 - 12, cyBot, `A2 = ${fmtDim(A2)}`, siva, "bold 10px Arial", 90);
 
   const cxEnd = 515;
   linija(ctx, cxEnd - A2h - 10, cyTop, cxEnd + A2h + 10, cyTop, osBoja, 1, [10, 4, 2, 4]);
@@ -532,7 +569,7 @@ function crtajKruzniKanal(D, L) {
   linija(ctx, x1p, y2p, x1p, ykl + 8, siva, 1);
   linija(ctx, x2p, y2p, x2p, ykl + 8, siva, 1);
   strelica(ctx, x1p, ykl, x2p, ykl, siva, 1, true);
-  tekst(ctx, (x1p + x2p) / 2, ykl - 13, `L=${fmtDim(L)} mm`, siva, "bold 11px Arial");
+  tekst(ctx, (x1p + x2p) / 2, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 11px Arial");
 
   const cxEnd = 405;
   linija(ctx, cxEnd - rPx - 10, cy, cxEnd + rPx + 10, cy, osBoja, 1, [10, 4, 2, 4]);
@@ -543,7 +580,7 @@ function crtajKruzniKanal(D, L) {
   linija(ctx, cxEnd, y1p, xkd + 8, y1p, siva, 1);
   linija(ctx, cxEnd, y2p, xkd + 8, y2p, siva, 1);
   strelica(ctx, xkd, y1p, xkd, y2p, siva, 1, true);
-  tekst(ctx, xkd - 12, cy, `D=${fmtDim(D)} mm`, siva, "bold 11px Arial", 90);
+  tekst(ctx, xkd - 12, cy, `D = ${fmtDim(D)}`, siva, "bold 11px Arial", 90);
 }
 
 function izracunajKruzniKanal() {
@@ -609,7 +646,7 @@ function crtajKruznoKoljeno(A, B, D, R, kut) {
   ctx.restore();
 
   strelica(ctx, cx, cy, cx - rUnutarnji * 0.707, cy - rUnutarnji * 0.707, siva, 1, false);
-  tekst(ctx, cx + 24, cy - 30, `R=${fmtDim(R)} mm`, siva, "bold 10px Arial");
+  tekst(ctx, cx + 24, cy - 30, `R = ${fmtDim(R)}`, siva, "bold 10px Arial");
   tekst(ctx, cx - 122, cy - 122, `${fmtDim(kut)}°`, siva, "bold 11px Arial");
 
   const xAvan = cx - rVanjski;
@@ -636,17 +673,17 @@ function crtajKruznoKoljeno(A, B, D, R, kut) {
   linija(ctx, xAvan, cy, 20, cy, siva, 1);
   linija(ctx, xAvan, yAdno, 20, yAdno, siva, 1);
   strelica(ctx, 26, cy, 26, yAdno, siva, 1, true);
-  tekst(ctx, 14, (cy + yAdno) / 2, `A=${fmtDim(A)} mm`, siva, "bold 10px Arial", 90);
+  tekst(ctx, 14, (cy + yAdno) / 2, `A = ${fmtDim(A)}`, siva, "bold 10px Arial", 90);
 
   linija(ctx, xPoc, cy - rVanjski, xPoc, 52, siva, 1);
   linija(ctx, xKraj, cy - rVanjski, xKraj, 52, siva, 1);
   strelica(ctx, xPoc, 60, xKraj, 60, siva, 1, true);
-  tekst(ctx, (xPoc + xKraj) / 2, 47, `B=${fmtDim(B)} mm`, siva, "bold 10px Arial");
+  tekst(ctx, (xPoc + xKraj) / 2, 47, `B = ${fmtDim(B)}`, siva, "bold 10px Arial");
 
   linija(ctx, xAvan, yAdno, xAvan, 368, siva, 1);
   linija(ctx, xAunu, yAdno, xAunu, 368, siva, 1);
   strelica(ctx, xAvan, 360, xAunu, 360, siva, 1, true);
-  tekst(ctx, xAsre, 347, `D=${fmtDim(D)} mm`, siva, "bold 10px Arial");
+  tekst(ctx, xAsre, 347, `D = ${fmtDim(D)}`, siva, "bold 10px Arial");
 
   const cxSide = 405;
   const xL = cxSide - rCijev;
@@ -664,7 +701,7 @@ function crtajKruznoKoljeno(A, B, D, R, kut) {
   linija(ctx, xL, yAdno, xL, 368, siva, 1);
   linija(ctx, xR, yAdno, xR, 368, siva, 1);
   strelica(ctx, xL, 360, xR, 360, siva, 1, true);
-  tekst(ctx, cxSide, 347, `D=${fmtDim(D)} mm`, siva, "bold 10px Arial");
+  tekst(ctx, cxSide, 347, `D = ${fmtDim(D)}`, siva, "bold 10px Arial");
 }
 
 function izracunajKruznoKoljeno() {
@@ -735,25 +772,25 @@ function crtajKruzniPrijelaz(D1, D2, L, L1, L2) {
     linija(ctx, tx, tyRef - 3, tx, ykl - 8, siva, 1);
   });
   strelica(ctx, x0, ykl, x1, ykl, siva, 1, true);
-  tekst(ctx, (x0 + x1) / 2, ykl - 13, `L1=${fmtDim(L1)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x0 + x1) / 2, ykl - 13, `L1 = ${fmtDim(L1)}`, siva, "bold 10px Arial");
 
   strelica(ctx, x1, ykl, x2, ykl, siva, 1, true);
-  tekst(ctx, (x1 + x2) / 2, ykl - 13, `L=${fmtDim(L)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x1 + x2) / 2, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 10px Arial");
 
   strelica(ctx, x2, ykl, x3, ykl, siva, 1, true);
-  tekst(ctx, (x2 + x3) / 2, ykl - 13, `L2=${fmtDim(L2)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x2 + x3) / 2, ykl - 13, `L2 = ${fmtDim(L2)}`, siva, "bold 10px Arial");
 
   const xkd1 = 35;
   linija(ctx, x0, y1t, xkd1 - 8, y1t, siva, 1);
   linija(ctx, x0, y1b, xkd1 - 8, y1b, siva, 1);
   strelica(ctx, xkd1, y1t, xkd1, y1b, siva, 1, true);
-  tekst(ctx, xkd1 - 12, cy, `D1=${fmtDim(D1)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkd1 - 12, cy, `D1 = ${fmtDim(D1)}`, siva, "bold 10px Arial", 90);
 
   const xkd2 = 348;
   linija(ctx, x3, y2t, xkd2 + 8, y2t, siva, 1);
   linija(ctx, x3, y2b, xkd2 + 8, y2b, siva, 1);
   strelica(ctx, xkd2, y2t, xkd2, y2b, siva, 1, true);
-  tekst(ctx, xkd2 - 12, cy, `D2=${fmtDim(D2)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkd2 - 12, cy, `D2 = ${fmtDim(D2)}`, siva, "bold 10px Arial", 90);
 
   const cxEnd = 495;
   linija(ctx, cxEnd - r2 - 10, cy, cxEnd + r2 + 10, cy, osBoja, 1, [10, 4, 2, 4]);
@@ -809,6 +846,14 @@ function izracunajKruzniPrijelaz() {
 // ==========================================
 
 const k7 = pripremiCanvas("k7-canvas");
+
+const slika7L = new Image();
+slika7L.src = "images/pravokutno-kruzni-prijelaz_L.png";
+slika7L.onload = () => izracunajPravKruzniPrijelaz();
+
+const slika7R = new Image();
+slika7R.src = "images/pravokutno-kruzni-prijelaz_R.png";
+slika7R.onload = () => izracunajPravKruzniPrijelaz();
 
 function vanjskeTangente(rogovi, cx, cy, R) {
   const rezultat = [];
@@ -1023,6 +1068,7 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
 
   const crvena = "red";
   const siva = "#444444";
+  const osBoja = "#888888";
 
   const Apx = 102, Bpx = 148, Dpx = 130, Rpx = Dpx / 2;
   const L1px = 45, Lpx = 135, L2px = 45;
@@ -1030,6 +1076,10 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   const cxTl = 115, x0 = 245, x1 = x0 + L1px, x2 = x1 + Lpx, x3 = x2 + L2px, cxTr = 605;
 
   crtajKoordinatniSustav(ctx, cxTl, 76, "POMAK KRUZNICE D", "ey: sirina (A)  |  ez: visina (B)");
+
+  // Centralne linije za gornji lijevi pogled
+  linija(ctx, cxTl - Rpx - 10, cyTop, cxTl + Rpx + 10, cyTop, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, cxTl, cyTop - Bpx / 2 - 10, cxTl, cyTop + Bpx / 2 + 10, osBoja, 1, [10, 4, 2, 4]);
 
   kruznica(ctx, cxTl, cyTop, Rpx, crvena, 2);
 
@@ -1057,7 +1107,7 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   const dyd = Rpx * Math.sin(kutD);
   strelica(ctx, cxTl - dxd, cyTop - dyd, cxTl + dxd, cyTop + dyd, siva, 1, true);
 
-  const tekstD = `D=${fmtDim(D)}`;
+  const tekstD = `D = ${fmtDim(D)}`;
   ctx.save();
   ctx.font = "bold 10px Arial";
   const sirinaD = ctx.measureText(tekstD).width;
@@ -1066,9 +1116,11 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   ctx.restore();
   tekst(ctx, cxTl, cyTop, tekstD, siva, "bold 10px Arial");
 
+  // Sredisnji gornji pogled + centralna os
   const ybTop = cyTop - Bpx / 2, ybBot = cyTop + Bpx / 2;
   const ydTop = cyTop - Rpx, ydBot = cyTop + Rpx;
 
+  linija(ctx, x0 - 12, cyTop, x3 + 12, cyTop, osBoja, 1, [10, 4, 2, 4]);
   pravokutnik(ctx, x0, ybTop, x1, ybBot, crvena, 2);
   linija(ctx, x1, ybTop, x2, ydTop, crvena, 2);
   linija(ctx, x1, ybBot, x2, ydBot, crvena, 2);
@@ -1079,28 +1131,32 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
     linija(ctx, tx, tyRef - 3, tx, yKotaL - 6, siva, 1);
   });
   strelica(ctx, x0, yKotaL, x1, yKotaL, siva, 1, true);
-  tekst(ctx, (x0 + x1) / 2, yKotaL - 11, `L1=${fmtDim(L1)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x0 + x1) / 2, yKotaL - 11, `L1 = ${fmtDim(L1)}`, siva, "bold 10px Arial");
 
   strelica(ctx, x1, yKotaL, x2, yKotaL, siva, 1, true);
-  tekst(ctx, (x1 + x2) / 2, yKotaL - 11, `L=${fmtDim(L)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x1 + x2) / 2, yKotaL - 11, `L = ${fmtDim(L)}`, siva, "bold 10px Arial");
 
   strelica(ctx, x2, yKotaL, x3, yKotaL, siva, 1, true);
-  tekst(ctx, (x2 + x3) / 2, yKotaL - 11, `L2=${fmtDim(L2)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x2 + x3) / 2, yKotaL - 11, `L2 = ${fmtDim(L2)}`, siva, "bold 10px Arial");
 
   const xkb = x0 - 24;
   linija(ctx, x0 - 3, ybTop, xkb - 6, ybTop, siva, 1);
   linija(ctx, x0 - 3, ybBot, xkb - 6, ybBot, siva, 1);
   strelica(ctx, xkb, ybTop, xkb, ybBot, siva, 1, true);
-  tekst(ctx, xkb - 11, cyTop, `B=${fmtDim(B)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkb - 11, cyTop, `B = ${fmtDim(B)}`, siva, "bold 10px Arial", 90);
 
   const xkd = x3 + 28;
   linija(ctx, x3 + 3, ydTop, xkd + 6, ydTop, siva, 1);
   linija(ctx, x3 + 3, ydBot, xkd + 6, ydBot, siva, 1);
   strelica(ctx, xkd, ydTop, xkd, ydBot, siva, 1, true);
-  tekst(ctx, xkd - 11, cyTop, `D=${fmtDim(D)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkd - 11, cyTop, `D = ${fmtDim(D)}`, siva, "bold 10px Arial", 90);
 
+  // Gornji desni pogled + centralne linije
   const rx31 = cxTr - Apx / 2, rx32 = cxTr + Apx / 2;
   const ry31 = cyTop - Bpx / 2, ry32 = cyTop + Bpx / 2;
+
+  linija(ctx, cxTr - Rpx - 10, cyTop, cxTr + Rpx + 10, cyTop, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, cxTr, cyTop - Bpx / 2 - 10, cxTr, cyTop + Bpx / 2 + 10, osBoja, 1, [10, 4, 2, 4]);
 
   for (let k = 0; k < 360; k++) {
     const a1 = (k * Math.PI) / 180;
@@ -1131,17 +1187,19 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   linija(ctx, rx31, ry31 - 3, rx31, yKotaA - 6, siva, 1);
   linija(ctx, rx32, ry31 - 3, rx32, yKotaA - 6, siva, 1);
   strelica(ctx, rx31, yKotaA, rx32, yKotaA, siva, 1, true);
-  tekst(ctx, cxTr, yKotaA - 11, `A=${fmtDim(A)}`, siva, "bold 10px Arial");
+  tekst(ctx, cxTr, yKotaA - 11, `A = ${fmtDim(A)}`, siva, "bold 10px Arial");
 
   const xkb2 = cxTr + Rpx + 28;
   linija(ctx, rx32 + 3, ry31, xkb2 + 6, ry31, siva, 1);
   linija(ctx, rx32 + 3, ry32, xkb2 + 6, ry32, siva, 1);
   strelica(ctx, xkb2, ry31, xkb2, ry32, siva, 1, true);
-  tekst(ctx, xkb2 - 11, cyTop, `B=${fmtDim(B)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkb2 - 11, cyTop, `B = ${fmtDim(B)}`, siva, "bold 10px Arial", 90);
 
+  // Sredisnji donji pogled + centralna os
   const yaTop = cyBot - Apx / 2, yaBot = cyBot + Apx / 2;
   const yd2Top = cyBot - Rpx, yd2Bot = cyBot + Rpx;
 
+  linija(ctx, x0 - 12, cyBot, x3 + 12, cyBot, osBoja, 1, [10, 4, 2, 4]);
   pravokutnik(ctx, x0, yaTop, x1, yaBot, crvena, 2);
   linija(ctx, x1, yaTop, x2, yd2Top, crvena, 2);
   linija(ctx, x1, yaBot, x2, yd2Bot, crvena, 2);
@@ -1151,10 +1209,19 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   linija(ctx, x0 - 3, yaTop, xka2 - 6, yaTop, siva, 1);
   linija(ctx, x0 - 3, yaBot, xka2 - 6, yaBot, siva, 1);
   strelica(ctx, xka2, yaTop, xka2, yaBot, siva, 1, true);
-  tekst(ctx, xka2 - 11, cyBot, `A=${fmtDim(A)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xka2 - 11, cyBot, `A = ${fmtDim(A)}`, siva, "bold 10px Arial", 90);
 
-  crtajIzometrijuKrugSprijeda(ctx, cxTl - 3, cyBot);
-  crtajIzometrijuPravokutnikSprijeda(ctx, cxTr + 7, cyBot);
+  if (slika7L.complete && slika7L.naturalWidth > 0) {
+    crtajSlikuUOkvir(ctx, slika7L, 22, 355, 176, 190);
+  } else {
+    crtajIzometrijuKrugSprijeda(ctx, cxTl - 3, cyBot);
+  }
+
+  if (slika7R.complete && slika7R.naturalWidth > 0) {
+    crtajSlikuUOkvir(ctx, slika7R, 510, 355, 190, 190);
+  } else {
+    crtajIzometrijuPravokutnikSprijeda(ctx, cxTr + 7, cyBot);
+  }
 }
 
 function izracunajPravKruzniPrijelaz() {
@@ -1284,25 +1351,25 @@ function crtajSKomad(W, H, L, E, L1, L2) {
     linija(ctx, tx, tyRef - 3, tx, ykl - 8, siva, 1);
   });
   strelica(ctx, x0, ykl, x1, ykl, siva, 1, true);
-  tekst(ctx, (x0 + x1) / 2, ykl - 13, `L1=${fmtDim(L1)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x0 + x1) / 2, ykl - 13, `L1 = ${fmtDim(L1)}`, siva, "bold 10px Arial");
 
   strelica(ctx, x1, ykl, x2, ykl, siva, 1, true);
-  tekst(ctx, (x1 + x2) / 2, ykl - 13, `L=${fmtDim(L)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x1 + x2) / 2, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 10px Arial");
 
   strelica(ctx, x2, ykl, x3, ykl, siva, 1, true);
-  tekst(ctx, (x2 + x3) / 2, ykl - 13, `L2=${fmtDim(L2)}`, siva, "bold 10px Arial");
+  tekst(ctx, (x2 + x3) / 2, ykl - 13, `L2 = ${fmtDim(L2)}`, siva, "bold 10px Arial");
 
   const xkhL = 35;
   linija(ctx, x0, yInT, xkhL - 8, yInT, siva, 1);
   linija(ctx, x0, yInB, xkhL - 8, yInB, siva, 1);
   strelica(ctx, xkhL, yInT, xkhL, yInB, siva, 1, true);
-  tekst(ctx, xkhL - 12, yIn, `H=${fmtDim(H)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkhL - 12, yIn, `H = ${fmtDim(H)}`, siva, "bold 10px Arial", 90);
 
   const xke = 370;
   linija(ctx, x3 + 12, yIn, xke + 8, yIn, osBoja, 1, [4, 4]);
   linija(ctx, x3 + 12, yOut, xke + 8, yOut, siva, 1);
   strelica(ctx, xke, yOut, xke, yIn, siva, 1, true);
-  tekst(ctx, xke - 12, (yOut + yIn) / 2, `E=${fmtDim(E)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xke - 12, (yOut + yIn) / 2, `E = ${fmtDim(E)}`, siva, "bold 10px Arial", 90);
 
   // Desni pogled (pogled s lijeve strane u smjeru osi kanala)
   const xs1 = 468, xs2 = 522;
@@ -1319,7 +1386,7 @@ function crtajSKomad(W, H, L, E, L1, L2) {
   linija(ctx, xs1, yInB, xs1, ykw + 8, siva, 1);
   linija(ctx, xs2, yInB, xs2, ykw + 8, siva, 1);
   strelica(ctx, xs1, ykw, xs2, ykw, siva, 1, true);
-  tekst(ctx, xsMid, ykw - 13, `W=${fmtDim(W)}`, siva, "bold 10px Arial");
+  tekst(ctx, xsMid, ykw - 13, `W = ${fmtDim(W)}`, siva, "bold 10px Arial");
 }
 
 function izracunajSKomad() {
@@ -1397,7 +1464,7 @@ function crtajKruzniTKomad(D1, L, D2, B, kut) {
   linija(ctx, xBL, yBranchTop, xBL, y1t, crvena, 3);
   linija(ctx, xBR, yBranchTop, xBR, y1t, crvena, 3);
   linija(ctx, xBL, yBranchTop, xBR, yBranchTop, crvena, 3);
-  linija(ctx, xMid, yBranchTop - 12, xMid, cy + 12, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, xMid, yBranchTop - 12, xMid, y1b + 8, osBoja, 1, [10, 4, 2, 4]);
 
   // Sedlasti spoj (prodor valjaka)
   ctx.save();
@@ -1422,28 +1489,28 @@ function crtajKruzniTKomad(D1, L, D2, B, kut) {
   linija(ctx, x1, y1t, xkd1 - 8, y1t, siva, 1);
   linija(ctx, x1, y1b, xkd1 - 8, y1b, siva, 1);
   strelica(ctx, xkd1, y1t, xkd1, y1b, siva, 1, true);
-  tekst(ctx, xkd1 - 12, cy, `D1=${fmtDim(D1)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkd1 - 12, cy, `D1 = ${fmtDim(D1)}`, siva, "bold 10px Arial", 90);
 
   // Kota L dolje
   const ykl = 378;
   linija(ctx, x1, y1b, x1, ykl + 8, siva, 1);
   linija(ctx, x2, y1b, x2, ykl + 8, siva, 1);
   strelica(ctx, x1, ykl, x2, ykl, siva, 1, true);
-  tekst(ctx, xMid, ykl - 13, `L=${fmtDim(L)}`, siva, "bold 10px Arial");
+  tekst(ctx, xMid, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 10px Arial");
 
   // Kota D2 gore
   const ykd2 = 82;
   linija(ctx, xBL, yBranchTop, xBL, ykd2 - 8, siva, 1);
   linija(ctx, xBR, yBranchTop, xBR, ykd2 - 8, siva, 1);
   strelica(ctx, xBL, ykd2, xBR, ykd2, siva, 1, true);
-  tekst(ctx, xMid, ykd2 - 13, `D2=${fmtDim(D2)}`, siva, "bold 10px Arial");
+  tekst(ctx, xMid, ykd2 - 13, `D2 = ${fmtDim(D2)}`, siva, "bold 10px Arial");
 
   // Kota B desno van crteza (od osi glavne cijevi do vrha odvojka)
   const xkb = 345;
   linija(ctx, xBR, yBranchTop, xkb + 8, yBranchTop, siva, 1);
   linija(ctx, x2 + 14, cy, xkb + 8, cy, osBoja, 1, [4, 4]);
   strelica(ctx, xkb, yBranchTop, xkb, cy, siva, 1, true);
-  tekst(ctx, xkb - 12, (yBranchTop + cy) / 2, `B=${fmtDim(B)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkb - 12, (yBranchTop + cy) / 2, `B = ${fmtDim(B)}`, siva, "bold 10px Arial", 90);
 
   // Desni pogled (bocni pogled u smjeru osi glavne cijevi)
   const cxEnd = 470;
@@ -1452,21 +1519,8 @@ function crtajKruzniTKomad(D1, L, D2, B, kut) {
   linija(ctx, cxEnd - r1 - 10, cy, cxEnd + r1 + 10, cy, osBoja, 1, [10, 4, 2, 4]);
   linija(ctx, cxEnd, yBranchTop - 10, cxEnd, y1b + 10, osBoja, 1, [10, 4, 2, 4]);
 
-  // Glavni krug D1 (donji vidljivi luk + gornji skriveni luk)
-  const kutPresjek = Math.asin(r2 / r1);
-  ctx.save();
-  ctx.strokeStyle = crvena;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.arc(cxEnd, cy, r1, -Math.PI / 2 + kutPresjek, -Math.PI / 2 - kutPresjek, false);
-  ctx.stroke();
-
-  ctx.lineWidth = 2;
-  ctx.setLineDash([8, 5]);
-  ctx.beginPath();
-  ctx.arc(cxEnd, cy, r1, -Math.PI / 2 - kutPresjek, -Math.PI / 2 + kutPresjek, false);
-  ctx.stroke();
-  ctx.restore();
+  // Glavni krug D1 (puna kruznica jer se prednji rub vidi u projekciji)
+  kruznica(ctx, cxEnd, cy, r1, crvena, 3);
 
   // Stijenke odvojka na bocnom pogledu
   const xb1 = cxEnd - r2, xb2 = cxEnd + r2;
@@ -1562,8 +1616,13 @@ function crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut) {
   const x1 = 65, x2 = 315;
   const xMid = (x1 + x2) / 2;
   const yTop = 225, yBot = 345;
+  const cyMain = (yTop + yBot) / 2;
   const yBranchTop = 105;
   const xBL = xMid - 40, xBR = xMid + 40;
+
+  // Centralne osi na lijevom pogledu (kao na tocki 9)
+  linija(ctx, x1 - 14, cyMain, x2 + 14, cyMain, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, xMid, yBranchTop - 12, xMid, yBot + 8, osBoja, 1, [10, 4, 2, 4]);
 
   linija(ctx, x1, yTop, xBL, yTop, crvena, 3);
   linija(ctx, xBR, yTop, x2, yTop, crvena, 3);
@@ -1585,35 +1644,36 @@ function crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut) {
   linija(ctx, x1, yTop, xkw1 - 8, yTop, siva, 1);
   linija(ctx, x1, yBot, xkw1 - 8, yBot, siva, 1);
   strelica(ctx, xkw1, yTop, xkw1, yBot, siva, 1, true);
-  tekst(ctx, xkw1 - 12, (yTop + yBot) / 2, `H1=${fmtDim(H1)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkw1 - 12, cyMain, `H1 = ${fmtDim(H1)}`, siva, "bold 10px Arial", 90);
 
   // Kota L dolje
   const ykl = 380;
   linija(ctx, x1, yBot, x1, ykl + 8, siva, 1);
   linija(ctx, x2, yBot, x2, ykl + 8, siva, 1);
   strelica(ctx, x1, ykl, x2, ykl, siva, 1, true);
-  tekst(ctx, xMid, ykl - 13, `L=${fmtDim(L)}`, siva, "bold 10px Arial");
+  tekst(ctx, xMid, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 10px Arial");
 
   // Kota H2 gore
   const ykw2 = 72;
   linija(ctx, xBL, yBranchTop, xBL, ykw2 - 8, siva, 1);
   linija(ctx, xBR, yBranchTop, xBR, ykw2 - 8, siva, 1);
   strelica(ctx, xBL, ykw2, xBR, ykw2, siva, 1, true);
-  tekst(ctx, xMid, ykw2 - 13, `H2=${fmtDim(H2)}`, siva, "bold 10px Arial");
+  tekst(ctx, xMid, ykw2 - 13, `H2 = ${fmtDim(H2)}`, siva, "bold 10px Arial");
 
   // Kota B desno od odvojka (od stijenke glavnog kanala)
   const xkb = 262;
   linija(ctx, xBR, yBranchTop, xkb + 8, yBranchTop, siva, 1);
   linija(ctx, xBR, yTop, xkb + 8, yTop, siva, 1);
   strelica(ctx, xkb, yBranchTop, xkb, yTop, siva, 1, true);
-  tekst(ctx, xkb - 12, (yBranchTop + yTop) / 2, `B=${fmtDim(B)}`, siva, "bold 10px Arial", 90);
+  tekst(ctx, xkb - 12, (yBranchTop + yTop) / 2, `B = ${fmtDim(B)}`, siva, "bold 10px Arial", 90);
 
   // 2. Desni pogled - bocni pogled u smjeru osi glavnog kanala (W1, H1, W2, B)
   const xr1 = 400, xr2 = 530;
   const cxR = (xr1 + xr2) / 2;
   const xb1 = cxR - 45, xb2 = cxR + 45;
 
-  linija(ctx, cxR, yBranchTop - 12, cxR, yBot + 12, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, xr1 - 12, cyMain, xr2 + 12, cyMain, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, cxR, yBranchTop - 12, cxR, yBot + 8, osBoja, 1, [10, 4, 2, 4]);
   pravokutnik(ctx, xr1, yTop, xr2, yBot, crvena, 3);
 
   // Odvojak W2 x B prema gore
@@ -1625,13 +1685,13 @@ function crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut) {
   linija(ctx, xr1, yBot, xr1, ykl + 8, siva, 1);
   linija(ctx, xr2, yBot, xr2, ykl + 8, siva, 1);
   strelica(ctx, xr1, ykl, xr2, ykl, siva, 1, true);
-  tekst(ctx, cxR, ykl - 13, `W1=${fmtDim(W1)}`, siva, "bold 10px Arial");
+  tekst(ctx, cxR, ykl - 13, `W1 = ${fmtDim(W1)}`, siva, "bold 10px Arial");
 
   // Kota W2 gore
   linija(ctx, xb1, yBranchTop, xb1, ykw2 - 8, siva, 1);
   linija(ctx, xb2, yBranchTop, xb2, ykw2 - 8, siva, 1);
   strelica(ctx, xb1, ykw2, xb2, ykw2, siva, 1, true);
-  tekst(ctx, cxR, ykw2 - 13, `W2=${fmtDim(W2)}`, siva, "bold 10px Arial");
+  tekst(ctx, cxR, ykw2 - 13, `W2 = ${fmtDim(W2)}`, siva, "bold 10px Arial");
 }
 
 function izracunajPravokutniTKomad() {
@@ -1680,6 +1740,158 @@ function izracunajPravokutniTKomad() {
     crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut);
   } catch (err) {
     prikaziGresku("k10-err", err.message);
+  }
+}
+
+// ==========================================
+// 11. KUTNO KOLJENO PRAVOKUTNOG KANALA
+// ==========================================
+
+function povrsinaTrokuta3D(p1, p2, p3) {
+  const ux = p2[0] - p1[0], uy = p2[1] - p1[1], uz = p2[2] - p1[2];
+  const vx = p3[0] - p1[0], vy = p3[1] - p1[1], vz = p3[2] - p1[2];
+  const cx = uy * vz - uz * vy;
+  const cy = uz * vx - ux * vz;
+  const cz = ux * vy - uy * vx;
+  return 0.5 * Math.sqrt(cx * cx + cy * cy + cz * cz);
+}
+
+function povrsinaZida(duljina2D, hStart, hKraj) {
+  const dz = (hKraj - hStart) / 2;
+  const kosaDuljina = Math.sqrt(duljina2D * duljina2D + dz * dz);
+  return ((hStart + hKraj) / 2) * kosaDuljina;
+}
+
+const k11 = pripremiCanvas("k11-canvas");
+
+function crtajKutnoKoljeno(A, B, W1, H1, W2, H2) {
+  const { ctx, w, h } = k11;
+  ocistiCanvas(ctx, w, h);
+
+  const crvena = "red";
+  const siva = "#555555";
+  const osBoja = "#888888";
+
+  // 1. Lijevi pogled (statican crtez: ulaz W1 = 80% duljine B)
+  const xVan = 78;
+  const xKraj = 308;
+  const xUnu = 262;
+
+  const yTop = 75;
+  const yBot = 335;
+  const yUnu = 278;
+
+  // Centralne osi na lijevom pogledu (vertikalna i horizontalna os koljena)
+  const xMidIn = (xVan + xUnu) / 2;
+  const yMidOut = (yTop + yUnu) / 2;
+  linija(ctx, xMidIn, yBot + 8, xMidIn, yMidOut, osBoja, 1, [10, 4, 2, 4]);
+  linija(ctx, xMidIn, yMidOut, xKraj + 6, yMidOut, osBoja, 1, [10, 4, 2, 4]);
+
+  linija(ctx, xVan, yTop, xKraj, yTop, crvena, 3);
+  linija(ctx, xVan, yTop, xVan, yBot, crvena, 3);
+  linija(ctx, xKraj, yTop, xKraj, yUnu, crvena, 3);
+  linija(ctx, xUnu, yUnu, xKraj, yUnu, crvena, 3);
+  linija(ctx, xUnu, yUnu, xUnu, yBot, crvena, 3);
+  linija(ctx, xVan, yBot, xUnu, yBot, crvena, 3);
+
+  // Kota A (cijela vertikalna duljina lijevo)
+  linija(ctx, xVan, yTop, 30, yTop, siva, 1);
+  linija(ctx, xVan, yBot, 30, yBot, siva, 1);
+  strelica(ctx, 36, yTop, 36, yBot, siva, 1, true);
+  tekst(ctx, 22, (yTop + yBot) / 2, `A = ${fmtDim(A)}`, siva, "bold 10px Arial", 90);
+
+  // Kota B (cijela horizontalna duljina gore)
+  linija(ctx, xVan, yTop, xVan, 42, siva, 1);
+  linija(ctx, xKraj, yTop, xKraj, 42, siva, 1);
+  strelica(ctx, xVan, 50, xKraj, 50, siva, 1, true);
+  tekst(ctx, (xVan + xKraj) / 2, 37, `B = ${fmtDim(B)}`, siva, "bold 10px Arial");
+
+  // Kota W1 (ulazna sirina dolje)
+  linija(ctx, xVan, yBot, xVan, 374, siva, 1);
+  linija(ctx, xUnu, yBot, xUnu, 374, siva, 1);
+  strelica(ctx, xVan, 366, xUnu, 366, siva, 1, true);
+  tekst(ctx, xMidIn, 353, `W1 = ${fmtDim(W1)}`, siva, "bold 10px Arial");
+
+  // Kota W2 (izlazna duzina na desnom otvoru)
+  linija(ctx, xKraj, yTop, 344, yTop, siva, 1);
+  linija(ctx, xKraj, yUnu, 344, yUnu, siva, 1);
+  strelica(ctx, 336, yTop, 336, yUnu, siva, 1, true);
+  tekst(ctx, 323, yMidOut, `W2 = ${fmtDim(W2)}`, siva, "bold 10px Arial", 90);
+
+  // 2. Desni pogled (statican pravokutnik s centralnom osi i isprekidanom linijom na yUnu)
+  const xr1 = 420;
+  const xr2 = 506;
+  const cxR = (xr1 + xr2) / 2;
+
+  linija(ctx, cxR, yTop - 10, cxR, yBot + 10, osBoja, 1, [10, 4, 2, 4]);
+  pravokutnik(ctx, xr1, yTop, xr2, yBot, crvena, 3);
+  linija(ctx, xr1, yUnu, xr2, yUnu, crvena, 2, [10, 6]);
+
+  // Kota H1 (ulazna visina dolje)
+  linija(ctx, xr1, yBot, xr1, 374, siva, 1);
+  linija(ctx, xr2, yBot, xr2, 374, siva, 1);
+  strelica(ctx, xr1, 366, xr2, 366, siva, 1, true);
+  tekst(ctx, cxR, 353, `H1 = ${fmtDim(H1)}`, siva, "bold 10px Arial");
+
+  // Kota H2 (izlazna visina gore)
+  linija(ctx, xr1, yTop, xr1, 42, siva, 1);
+  linija(ctx, xr2, yTop, xr2, 42, siva, 1);
+  strelica(ctx, xr1, 50, xr2, 50, siva, 1, true);
+  tekst(ctx, cxR, 37, `H2 = ${fmtDim(H2)}`, siva, "bold 10px Arial");
+}
+
+function izracunajKutnoKoljeno() {
+  try {
+    const A = citajBroj("k11-A");
+    const B = citajBroj("k11-B");
+    const W1 = citajBroj("k11-W1");
+    const H1 = citajBroj("k11-H1");
+    const W2 = citajBroj("k11-W2");
+    const H2 = citajBroj("k11-H2");
+    const deb = citajBroj("k11-deb");
+    const gus = citajBroj("k11-gus");
+
+    if (Math.min(A, B, W1, H1, W2, H2, deb, gus) <= 0) {
+      throw new Error("Sve vrijednosti moraju biti vece od nule.");
+    }
+    if (W1 >= B) {
+      throw new Error("Ulazna sirina W1 mora biti manja od ukupne horizontalne duljine B.");
+    }
+    if (W2 >= A) {
+      throw new Error("Izlazna duzina W2 mora biti manja od ukupne vertikalne duljine A.");
+    }
+
+    const Hm = (H1 + H2) / 2;
+
+    // 2 bocne L-stranice (triangulacija u 3D za tocan izracun i kad su H1 != H2)
+    const p1 = [0, 0, H1 / 2];
+    const p2 = [W1, 0, H1 / 2];
+    const p3 = [W1, A - W2, Hm / 2];
+    const p4 = [0, A, Hm / 2];
+    const p5 = [B, A - W2, H2 / 2];
+    const p6 = [B, A, H2 / 2];
+
+    const jednaBocna =
+      povrsinaTrokuta3D(p1, p2, p3) +
+      povrsinaTrokuta3D(p1, p3, p4) +
+      povrsinaTrokuta3D(p3, p5, p6) +
+      povrsinaTrokuta3D(p3, p6, p4);
+
+    // 4 obodne stijenke (lijeva vanjska, gornja vanjska, unutarnja vertikalna, unutarnja horizontalna)
+    const zidLijevi = povrsinaZida(A, H1, Hm);
+    const zidGornji = povrsinaZida(B, Hm, H2);
+    const zidUnuVert = povrsinaZida(A - W2, H1, Hm);
+    const zidUnuHor = povrsinaZida(B - W1, Hm, H2);
+
+    const oplosje = (2 * jednaBocna + zidLijevi + zidGornji + zidUnuVert + zidUnuHor) / 1_000_000;
+    const masa = oplosje * (deb / 1000) * gus;
+
+    document.getElementById("k11-pov").textContent = `${formatBroj(oplosje, 3)} m²`;
+    document.getElementById("k11-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    sakrijGresku("k11-err");
+    crtajKutnoKoljeno(A, B, W1, H1, W2, H2);
+  } catch (err) {
+    prikaziGresku("k11-err", err.message);
   }
 }
 
@@ -1784,4 +1996,5 @@ window.addEventListener("DOMContentLoaded", () => {
   poveziKalkulator("s-komad", "k8-btn", izracunajSKomad);
   poveziKalkulator("kruzni-t-komad", "k9-btn", izracunajKruzniTKomad);
   poveziKalkulator("pravokutni-t-komad", "k10-btn", izracunajPravokutniTKomad);
+  poveziKalkulator("kutno-koljeno", "k11-btn", izracunajKutnoKoljeno);
 });
