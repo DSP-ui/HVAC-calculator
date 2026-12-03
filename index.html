@@ -21,6 +21,7 @@
         <a href="#s-komad">8. S-komad / Etage (Offset)</a>
         <a href="#kruzni-t-komad">9. Kruzni T-komad</a>
         <a href="#pravokutni-t-komad">10. Pravokutni T-komad</a>
+        <a href="#kutno-koljeno">11. Kutno koljeno pravokutnog kanala</a>
       </nav>
 
       <div class="zoom-box">
@@ -438,6 +439,47 @@
                 <legend>REZULTATI PRORACUNA</legend>
                 <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k10-pov">0,000 m²</strong></div>
                 <div class="result-row"><span>MASA KOMADA:</span><strong id="k10-mas">0,000 kg</strong></div>
+              </fieldset>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. KUTNO KOLJENO PRAVOKUTNOG KANALA -->
+        <section id="kutno-koljeno" class="calc-card">
+          <div class="calc-header">11. KUTNO KOLJENO PRAVOKUTNOG KANALA</div>
+          <div class="calc-body">
+            <div class="canvas-wrap">
+              <canvas id="k11-canvas" width="590" height="430"></canvas>
+            </div>
+            <div class="panel">
+              <fieldset class="group-box">
+                <legend>ULAZNI PODACI</legend>
+                <div class="input-row"><label for="k11-A">A - Ukupna vertikalna duljina (mm)</label><input id="k11-A" type="text" inputmode="decimal" value="500" /></div>
+                <div class="input-row"><label for="k11-B">B - Ukupna horizontalna duljina (mm)</label><input id="k11-B" type="text" inputmode="decimal" value="500" /></div>
+                <div class="input-row"><label for="k11-W1">W1 - Ulazna sirina kanala (mm)</label><input id="k11-W1" type="text" inputmode="decimal" value="400" /></div>
+                <div class="input-row"><label for="k11-H1">H1 - Ulazna visina kanala (mm)</label><input id="k11-H1" type="text" inputmode="decimal" value="300" /></div>
+                <div class="input-row"><label for="k11-W2">W2 - Izlazna duzina kanala (mm)</label><input id="k11-W2" type="text" inputmode="decimal" value="400" /></div>
+                <div class="input-row"><label for="k11-H2">H2 - Izlazna visina kanala (mm)</label><input id="k11-H2" type="text" inputmode="decimal" value="300" /></div>
+                <div class="input-row"><label for="k11-deb">Debljina lima (mm)</label><input id="k11-deb" type="text" inputmode="decimal" value="0.75" /></div>
+                <div class="input-row">
+                  <label for="k11-mat">Materijal</label>
+                  <select id="k11-mat" class="mat-select">
+                    <option value="7850" selected>Ugljicni celik</option>
+                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="2700">Aluminij</option>
+                    <option value="manual">Rucni unos</option>
+                  </select>
+                </div>
+                <div class="input-row"><label for="k11-gus">Gustoca materijala (kg/m³)</label><input id="k11-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+              </fieldset>
+
+              <button id="k11-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <div id="k11-err" class="error-msg"></div>
+
+              <fieldset class="group-box">
+                <legend>REZULTATI PRORACUNA</legend>
+                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k11-pov">0,000 m²</strong></div>
+                <div class="result-row"><span>MASA KOMADA:</span><strong id="k11-mas">0,000 kg</strong></div>
               </fieldset>
             </div>
           </div>
