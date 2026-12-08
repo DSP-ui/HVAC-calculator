@@ -17,7 +17,7 @@ body {
   min-height: 100vh;
 }
 
-/* FIKSNI LIJEVI BOCNI IZBORNIK */
+/* FIKSNI LIJEVI BOČNI IZBORNIK */
 .sidebar {
   width: 240px;
   position: fixed;
@@ -104,7 +104,55 @@ body {
   background-color: rgba(255, 255, 255, 0.25);
 }
 
-/* PODRUCJE KALKULATORA (ZUMIRA SE NEOVISNO O IZBORNIKU) */
+/* DVIJE TIPKE ZA NAČIN UNOSA DIMENZIJA ISPOD ZUM OPCIJA */
+.mode-box {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.mode-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mode-btn {
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.35;
+  text-align: center;
+  background-color: #2f3640;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #dcdde1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+
+.mode-btn:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.mode-btn:active {
+  transform: translateY(1px);
+}
+
+.mode-btn.is-active {
+  background-color: #d96b1b;
+  border-color: #f59b42;
+  color: #ffffff;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+}
+
+.mode-btn.is-active:hover {
+  background-color: #e67824;
+}
+
+/* PODRUČJE KALKULATORA (ZUMIRA SE NEOVISNO O IZBORNIKU) */
 .main-area {
   margin-left: 240px;
   min-height: 100vh;
@@ -272,18 +320,37 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 2px;
+  gap: 8px;
+  padding: 5px 2px;
   font-size: 12px;
+  border-bottom: 1px solid #e2e2e2;
 }
 
-.result-row span {
+.result-row:last-child {
+  border-bottom: none;
+}
+
+.result-label {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.result-label span {
   font-weight: bold;
   color: #333333;
+}
+
+.result-label small {
+  font-size: 10.5px;
+  font-weight: normal;
+  color: #666666;
 }
 
 .result-row strong {
   font-size: 14px;
   color: #111111;
+  white-space: nowrap;
 }
 
 .error-msg {
