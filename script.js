@@ -1,5 +1,56 @@
 // ==========================================
-// OPCE POMOCNE FUNKCIJE
+// GLOBALNI NAČIN UNOSA DIMENZIJA
+// ==========================================
+
+let unosUnutarnjihDimenzija = true;
+const sviKalkulatori = [];
+
+function postaviNacinDimenzija() {
+  const btnInternal = document.getElementById("dim-mode-internal");
+  const btnExternal = document.getElementById("dim-mode-external");
+  if (!btnInternal || !btnExternal) return;
+
+  try {
+    const spremljeno = localStorage.getItem("hvac_calc_dim_mode");
+    if (spremljeno === "external") {
+      unosUnutarnjihDimenzija = false;
+    } else if (spremljeno === "internal") {
+      unosUnutarnjihDimenzija = true;
+    }
+  } catch (e) {}
+
+  function osvjeziGumbe() {
+    btnInternal.classList.toggle("is-active", unosUnutarnjihDimenzija);
+    btnInternal.setAttribute("aria-pressed", String(unosUnutarnjihDimenzija));
+
+    btnExternal.classList.toggle("is-active", !unosUnutarnjihDimenzija);
+    btnExternal.setAttribute("aria-pressed", String(!unosUnutarnjihDimenzija));
+  }
+
+  function postaviNacin(unutarnje) {
+    if (unosUnutarnjihDimenzija === unutarnje) return;
+    unosUnutarnjihDimenzija = unutarnje;
+    try {
+      localStorage.setItem("hvac_calc_dim_mode", unutarnje ? "internal" : "external");
+    } catch (e) {}
+    osvjeziGumbe();
+    sviKalkulatori.forEach((fn) => fn());
+  }
+
+  btnInternal.addEventListener("click", () => postaviNacin(true));
+  btnExternal.addEventListener("click", () => postaviNacin(false));
+
+  osvjeziGumbe();
+}
+
+function prikaziRezultate(prefix, povLima, povVanjska, masa) {
+  document.getElementById(`${prefix}-lim`).textContent = `${formatBroj(povLima, 3)} m²`;
+  document.getElementById(`${prefix}-pov`).textContent = `${formatBroj(povVanjska, 3)} m²`;
+  document.getElementById(`${prefix}-mas`).textContent = `${formatBroj(masa, 3)} kg`;
+}
+
+// ==========================================
+// OPĆE POMOĆNE FUNKCIJE
 // ==========================================
 
 function citajBroj(id) {
@@ -10,7 +61,7 @@ function citajBroj(id) {
   }
   const vrijednost = Number(tekst);
   if (!Number.isFinite(vrijednost)) {
-    throw new Error("Neispravna brojcana vrijednost.");
+    throw new Error("Neispravna brojčana vrijednost.");
   }
   return vrijednost;
 }
@@ -50,7 +101,7 @@ function simpson(f, a, b, n = 2000) {
 }
 
 // ==========================================
-// POMOCNE FUNKCIJE ZA CANVAS CRTEZ
+// POMOĆNE FUNKCIJE ZA CANVAS CRTEŽ
 // ==========================================
 
 function pripremiCanvas(id) {
@@ -256,14 +307,16 @@ function izracunajKanal() {
     const gus = citajBroj("k1-gus");
 
     if (Math.min(A, B, C, deb, gus) <= 0) {
-      throw new Error("Sve vrijednosti moraju biti vece od nule.");
+      throw new Error("Sve vrijednosti moraju biti veće od nule.");
     }
 
-    const povrsina = (2 * (A + B) * C) / 1_000_000;
-    const masa = povrsina * (deb / 1000) * gus;
+    const pov = (d) => (2 * ((A + d) + (B + d)) * C) / 1_000_000;
 
-    document.getElementById("k1-pov").textContent = `${formatBroj(povrsina, 3)} m²`;
-    document.getElementById("k1-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k1", povLima, povVanjska, masa);
     sakrijGresku("k1-err");
     crtajKanal(A, B, C);
   } catch (err) {
@@ -378,20 +431,22 @@ function izracunajKoljeno() {
       throw new Error("Ravni dijelovi A i B ne mogu biti negativni.");
     }
     if (Math.min(W, H, R, deb, gus) <= 0) {
-      throw new Error("W, H, R, debljina i gustoca moraju biti veci od nule.");
+      throw new Error("W, H, R, debljina i gustoća moraju biti veći od nule.");
     }
     if (kut < 0 || kut > 180) {
-      throw new Error("Kut koljena mora biti izmedu 0 i 180 stupnjeva.");
+      throw new Error("Kut koljena mora biti između 0 i 180 stupnjeva.");
     }
 
     const R_srednji = R + W / 2;
     const duljina_luka = (Math.PI * R_srednji * kut) / 180;
     const duljina = A + B + duljina_luka;
-    const oplosje = (2 * (W + H) * duljina) / 1_000_000;
-    const masa = oplosje * (deb / 1000) * gus;
+    const pov = (d) => (2 * ((W + d) + (H + d)) * duljina) / 1_000_000;
 
-    document.getElementById("k2-pov").textContent = `${formatBroj(oplosje, 3)} m²`;
-    document.getElementById("k2-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k2", povLima, povVanjska, masa);
     sakrijGresku("k2-err");
     crtajKoljeno(A, B, W, H, R, kut);
   } catch (err) {
@@ -491,7 +546,7 @@ function crtajPravPrijelaz(A1, B1, A2, B2, L, L1, L2) {
     cxEnd,
     cyBot,
     "POMAK IZLAZA A2 x B2",
-    "ey = pomak po sirini (A)",
+    "ey = pomak po širini (A)",
     "ez = pomak po visini (B)"
   );
 }
@@ -511,7 +566,7 @@ function izracunajPravPrijelaz() {
     const gus = citajBroj("k3-gus");
 
     if (Math.min(A1, B1, A2, B2, L, deb, gus) <= 0) {
-      throw new Error("A1, B1, A2, B2, L, debljina i gustoca moraju biti veci od nule.");
+      throw new Error("A1, B1, A2, B2, L, debljina i gustoća moraju biti veći od nule.");
     }
     if (L1 < 0 || L2 < 0) {
       throw new Error("L1 i L2 ne mogu biti negativni.");
@@ -522,20 +577,23 @@ function izracunajPravPrijelaz() {
 
     const hGore = Math.sqrt(L * L + (dB + ez) ** 2);
     const hDolje = Math.sqrt(L * L + (dB - ez) ** 2);
-    const plohaGD = ((A1 + A2) / 2) * (hGore + hDolje);
-
     const hDesno = Math.sqrt(L * L + (dA + ey) ** 2);
     const hLijevo = Math.sqrt(L * L + (dA - ey) ** 2);
-    const plohaLD = ((B1 + B2) / 2) * (hDesno + hLijevo);
 
-    const nastavak1 = 2 * (A1 + B1) * L1;
-    const nastavak2 = 2 * (A2 + B2) * L2;
+    const pov = (d) => {
+      const a1 = A1 + d, b1 = B1 + d, a2 = A2 + d, b2 = B2 + d;
+      const plohaGD = ((a1 + a2) / 2) * (hGore + hDolje);
+      const plohaLD = ((b1 + b2) / 2) * (hDesno + hLijevo);
+      const nastavak1 = 2 * (a1 + b1) * L1;
+      const nastavak2 = 2 * (a2 + b2) * L2;
+      return (plohaGD + plohaLD + nastavak1 + nastavak2) / 1_000_000;
+    };
 
-    const povrsina = (plohaGD + plohaLD + nastavak1 + nastavak2) / 1_000_000;
-    const masa = povrsina * (deb / 1000) * gus;
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
 
-    document.getElementById("k3-pov").textContent = `${formatBroj(povrsina, 3)} m²`;
-    document.getElementById("k3-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    prikaziRezultate("k3", povLima, povVanjska, masa);
     sakrijGresku("k3-err");
     crtajPravPrijelaz(A1, B1, A2, B2, L, L1, L2);
   } catch (err) {
@@ -544,7 +602,7 @@ function izracunajPravPrijelaz() {
 }
 
 // ==========================================
-// 4. KRUZNI RAVNI KANAL
+// 4. KRUŽNI RAVNI KANAL
 // ==========================================
 
 const k4 = pripremiCanvas("k4-canvas");
@@ -591,14 +649,16 @@ function izracunajKruzniKanal() {
     const gus = citajBroj("k4-gus");
 
     if (Math.min(D, L, deb, gus) <= 0) {
-      throw new Error("Sve vrijednosti moraju biti vece od nule.");
+      throw new Error("Sve vrijednosti moraju biti veće od nule.");
     }
 
-    const povrsina = (Math.PI * D * L) / 1_000_000;
-    const masa = povrsina * (deb / 1000) * gus;
+    const pov = (d) => (Math.PI * (D + d) * L) / 1_000_000;
 
-    document.getElementById("k4-pov").textContent = `${formatBroj(povrsina, 3)} m²`;
-    document.getElementById("k4-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k4", povLima, povVanjska, masa);
     sakrijGresku("k4-err");
     crtajKruzniKanal(D, L);
   } catch (err) {
@@ -607,7 +667,7 @@ function izracunajKruzniKanal() {
 }
 
 // ==========================================
-// 5. KOLJENO KRUZNOG KANALA
+// 5. KOLJENO KRUŽNOG KANALA
 // ==========================================
 
 const k5 = pripremiCanvas("k5-canvas");
@@ -718,20 +778,22 @@ function izracunajKruznoKoljeno() {
       throw new Error("Ravni dijelovi A i B ne mogu biti negativni.");
     }
     if (Math.min(D, R, deb, gus) <= 0) {
-      throw new Error("D, R, debljina i gustoca moraju biti veci od nule.");
+      throw new Error("D, R, debljina i gustoća moraju biti veći od nule.");
     }
     if (kut < 0 || kut > 180) {
-      throw new Error("Kut koljena mora biti izmedu 0 i 180 stupnjeva.");
+      throw new Error("Kut koljena mora biti između 0 i 180 stupnjeva.");
     }
 
     const R_srednji = R + D / 2;
     const duljina_luka = (Math.PI * R_srednji * kut) / 180;
     const duljina = A + B + duljina_luka;
-    const oplosje = (Math.PI * D * duljina) / 1_000_000;
-    const masa = oplosje * (deb / 1000) * gus;
+    const pov = (d) => (Math.PI * (D + d) * duljina) / 1_000_000;
 
-    document.getElementById("k5-pov").textContent = `${formatBroj(oplosje, 3)} m²`;
-    document.getElementById("k5-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k5", povLima, povVanjska, masa);
     sakrijGresku("k5-err");
     crtajKruznoKoljeno(A, B, D, R, kut);
   } catch (err) {
@@ -740,7 +802,7 @@ function izracunajKruznoKoljeno() {
 }
 
 // ==========================================
-// 6. KRUZNI PRIJELAZ
+// 6. KRUŽNI PRIJELAZ
 // ==========================================
 
 const k6 = pripremiCanvas("k6-canvas");
@@ -798,7 +860,7 @@ function crtajKruzniPrijelaz(D1, D2, L, L1, L2) {
   kruznica(ctx, cxEnd, cy, r2, crvena, 3);
   kruznica(ctx, cxEnd, cy, r1, crvena, 3);
 
-  crtajKoordinatniSustav(ctx, cxEnd, 72, "POMAK KRUZNICE D2", "ey: horizontalno  |  ez: vertikalno");
+  crtajKoordinatniSustav(ctx, cxEnd, 72, "POMAK KRUŽNICE D2", "ey: horizontalno  |  ez: vertikalno");
 }
 
 function izracunajKruzniPrijelaz() {
@@ -814,26 +876,32 @@ function izracunajKruzniPrijelaz() {
     const gus = citajBroj("k6-gus");
 
     if (Math.min(D1, D2, L, deb, gus) <= 0) {
-      throw new Error("D1, D2, L, debljina i gustoca moraju biti veci od nule.");
+      throw new Error("D1, D2, L, debljina i gustoća moraju biti veći od nule.");
     }
     if (L1 < 0 || L2 < 0) {
       throw new Error("L1 i L2 ne mogu biti negativni.");
     }
 
-    const R1 = D1 / 2;
-    const R2 = D2 / 2;
-    const dR = R2 - R1;
-
-    const prijelaz_mm2 = simpson((theta) => {
+    const dR = (D2 - D1) / 2;
+    const integralOs = simpson((theta) => {
       const q = dR + ey * Math.cos(theta) + ez * Math.sin(theta);
-      return ((R1 + R2) / 2) * Math.sqrt(L * L + q * q);
+      return Math.sqrt(L * L + q * q);
     }, 0, 2 * Math.PI);
 
-    const povrsina = (prijelaz_mm2 + Math.PI * D1 * L1 + Math.PI * D2 * L2) / 1_000_000;
-    const masa = povrsina * (deb / 1000) * gus;
+    const pov = (d) => {
+      const d1 = D1 + d;
+      const d2 = D2 + d;
+      const r1 = d1 / 2;
+      const r2 = d2 / 2;
+      const prijelaz_mm2 = ((r1 + r2) / 2) * integralOs;
+      return (prijelaz_mm2 + Math.PI * d1 * L1 + Math.PI * d2 * L2) / 1_000_000;
+    };
 
-    document.getElementById("k6-pov").textContent = `${formatBroj(povrsina, 3)} m²`;
-    document.getElementById("k6-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k6", povLima, povVanjska, masa);
     sakrijGresku("k6-err");
     crtajKruzniPrijelaz(D1, D2, L, L1, L2);
   } catch (err) {
@@ -842,7 +910,7 @@ function izracunajKruzniPrijelaz() {
 }
 
 // ==========================================
-// 7. PRAVOKUTNO-KRUZNI PRIJELAZ
+// 7. PRAVOKUTNO-KRUŽNI PRIJELAZ
 // ==========================================
 
 const k7 = pripremiCanvas("k7-canvas");
@@ -1075,9 +1143,8 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   const cyTop = 240, cyBot = 455;
   const cxTl = 115, x0 = 245, x1 = x0 + L1px, x2 = x1 + Lpx, x3 = x2 + L2px, cxTr = 605;
 
-  crtajKoordinatniSustav(ctx, cxTl, 76, "POMAK KRUZNICE D", "ey: sirina (A)  |  ez: visina (B)");
+  crtajKoordinatniSustav(ctx, cxTl, 76, "POMAK KRUŽNICE D", "ey: širina (A)  |  ez: visina (B)");
 
-  // Centralne linije za gornji lijevi pogled
   linija(ctx, cxTl - Rpx - 10, cyTop, cxTl + Rpx + 10, cyTop, osBoja, 1, [10, 4, 2, 4]);
   linija(ctx, cxTl, cyTop - Bpx / 2 - 10, cxTl, cyTop + Bpx / 2 + 10, osBoja, 1, [10, 4, 2, 4]);
 
@@ -1116,7 +1183,6 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   ctx.restore();
   tekst(ctx, cxTl, cyTop, tekstD, siva, "bold 10px Arial");
 
-  // Sredisnji gornji pogled + centralna os
   const ybTop = cyTop - Bpx / 2, ybBot = cyTop + Bpx / 2;
   const ydTop = cyTop - Rpx, ydBot = cyTop + Rpx;
 
@@ -1151,7 +1217,6 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   strelica(ctx, xkd, ydTop, xkd, ydBot, siva, 1, true);
   tekst(ctx, xkd - 11, cyTop, `D = ${fmtDim(D)}`, siva, "bold 10px Arial", 90);
 
-  // Gornji desni pogled + centralne linije
   const rx31 = cxTr - Apx / 2, rx32 = cxTr + Apx / 2;
   const ry31 = cyTop - Bpx / 2, ry32 = cyTop + Bpx / 2;
 
@@ -1195,7 +1260,6 @@ function crtajPravKruzniPrijelaz(A, B, D, L, L1, L2) {
   strelica(ctx, xkb2, ry31, xkb2, ry32, siva, 1, true);
   tekst(ctx, xkb2 - 11, cyTop, `B = ${fmtDim(B)}`, siva, "bold 10px Arial", 90);
 
-  // Sredisnji donji pogled + centralna os
   const yaTop = cyBot - Apx / 2, yaBot = cyBot + Apx / 2;
   const yd2Top = cyBot - Rpx, yd2Bot = cyBot + Rpx;
 
@@ -1238,18 +1302,11 @@ function izracunajPravKruzniPrijelaz() {
     const gus = citajBroj("k7-gus");
 
     if (Math.min(A, B, D, L, deb, gus) <= 0) {
-      throw new Error("A, B, D, L, debljina i gustoca moraju biti veci od nule.");
+      throw new Error("A, B, D, L, debljina i gustoća moraju biti veći od nule.");
     }
     if (L1 < 0 || L2 < 0) {
       throw new Error("L1 i L2 ne mogu biti negativni.");
     }
-
-    const R = D / 2;
-    const ravne =
-      (A / 2) * Math.sqrt(L * L + (R - B / 2 + ez) ** 2) +
-      (A / 2) * Math.sqrt(L * L + (R - B / 2 - ez) ** 2) +
-      (B / 2) * Math.sqrt(L * L + (R - A / 2 + ey) ** 2) +
-      (B / 2) * Math.sqrt(L * L + (R - A / 2 - ey) ** 2);
 
     const dijelovi = [
       [1, 1, 0, Math.PI / 2],
@@ -1258,20 +1315,35 @@ function izracunajPravKruzniPrijelaz() {
       [1, -1, (3 * Math.PI) / 2, 2 * Math.PI],
     ];
 
-    let zakrivljene = 0;
-    for (const [s, t, a, b] of dijelovi) {
-      zakrivljene += simpson((theta) => {
-        const q = R + (ey - (s * A) / 2) * Math.cos(theta) + (ez - (t * B) / 2) * Math.sin(theta);
-        return (D / 4) * Math.sqrt(L * L + q * q);
-      }, a, b);
-    }
+    const pov = (d) => {
+      const a = A + d;
+      const b = B + d;
+      const dEff = D + d;
+      const r = dEff / 2;
 
-    const nastavci = 2 * (A + B) * L1 + Math.PI * D * L2;
-    const ukupno_m2 = (ravne + zakrivljene + nastavci) / 1_000_000;
-    const masa = ukupno_m2 * (deb / 1000) * gus;
+      const ravne =
+        (a / 2) * Math.sqrt(L * L + (r - b / 2 + ez) ** 2) +
+        (a / 2) * Math.sqrt(L * L + (r - b / 2 - ez) ** 2) +
+        (b / 2) * Math.sqrt(L * L + (r - a / 2 + ey) ** 2) +
+        (b / 2) * Math.sqrt(L * L + (r - a / 2 - ey) ** 2);
 
-    document.getElementById("k7-pov").textContent = `${formatBroj(ukupno_m2, 3)} m²`;
-    document.getElementById("k7-mas").textContent = `${formatBroj(masa, 3)} kg`;
+      let zakrivljene = 0;
+      for (const [s, t, k1, k2] of dijelovi) {
+        zakrivljene += simpson((theta) => {
+          const q = r + (ey - (s * a) / 2) * Math.cos(theta) + (ez - (t * b) / 2) * Math.sin(theta);
+          return (dEff / 4) * Math.sqrt(L * L + q * q);
+        }, k1, k2);
+      }
+
+      const nastavci = 2 * (a + b) * L1 + Math.PI * dEff * L2;
+      return (ravne + zakrivljene + nastavci) / 1_000_000;
+    };
+
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k7", povLima, povVanjska, masa);
     sakrijGresku("k7-err");
     crtajPravKruzniPrijelaz(A, B, D, L, L1, L2);
   } catch (err) {
@@ -1371,7 +1443,6 @@ function crtajSKomad(W, H, L, E, L1, L2) {
   strelica(ctx, xke, yOut, xke, yIn, siva, 1, true);
   tekst(ctx, xke - 12, (yOut + yIn) / 2, `E = ${fmtDim(E)}`, siva, "bold 10px Arial", 90);
 
-  // Desni pogled (pogled s lijeve strane u smjeru osi kanala)
   const xs1 = 468, xs2 = 522;
   const xsMid = (xs1 + xs2) / 2;
   linija(ctx, xsMid, yOutT - 10, xsMid, yInB + 10, osBoja, 1, [10, 4, 2, 4]);
@@ -1401,7 +1472,7 @@ function izracunajSKomad() {
     const gus = citajBroj("k8-gus");
 
     if (Math.min(W, H, L, deb, gus) <= 0) {
-      throw new Error("W, H, L, debljina i gustoca moraju biti vece od nule.");
+      throw new Error("W, H, L, debljina i gustoća moraju biti veći od nule.");
     }
     if (L1 < 0 || L2 < 0) {
       throw new Error("L1 i L2 ne mogu biti negativni.");
@@ -1416,11 +1487,13 @@ function izracunajSKomad() {
     }
 
     const ukupnaDuljina = L1 + duljinaS + L2;
-    const povrsina = (2 * (W + H) * ukupnaDuljina) / 1_000_000;
-    const masa = povrsina * (deb / 1000) * gus;
+    const pov = (d) => (2 * ((W + d) + (H + d)) * ukupnaDuljina) / 1_000_000;
 
-    document.getElementById("k8-pov").textContent = `${formatBroj(povrsina, 3)} m²`;
-    document.getElementById("k8-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k8", povLima, povVanjska, masa);
     sakrijGresku("k8-err");
     crtajSKomad(W, H, L, E, L1, L2);
   } catch (err) {
@@ -1429,7 +1502,7 @@ function izracunajSKomad() {
 }
 
 // ==========================================
-// 9. KRUZNI T-KOMAD
+// 9. KRUŽNI T-KOMAD
 // ==========================================
 
 const k9 = pripremiCanvas("k9-canvas");
@@ -1452,7 +1525,6 @@ function crtajKruzniTKomad(D1, L, D2, B, kut) {
   const yBranchTop = 115;
   const xBL = xMid - r2, xBR = xMid + r2;
 
-  // Glavna cijev (lijevi pogled)
   linija(ctx, x1 - 14, cy, x2 + 14, cy, osBoja, 1, [10, 4, 2, 4]);
   linija(ctx, x1, y1t, x1, y1b, crvena, 3);
   linija(ctx, x2, y1t, x2, y1b, crvena, 3);
@@ -1460,13 +1532,11 @@ function crtajKruzniTKomad(D1, L, D2, B, kut) {
   linija(ctx, x1, y1t, xBL, y1t, crvena, 3);
   linija(ctx, xBR, y1t, x2, y1t, crvena, 3);
 
-  // Odvojak D2
   linija(ctx, xBL, yBranchTop, xBL, y1t, crvena, 3);
   linija(ctx, xBR, yBranchTop, xBR, y1t, crvena, 3);
   linija(ctx, xBL, yBranchTop, xBR, yBranchTop, crvena, 3);
   linija(ctx, xMid, yBranchTop - 12, xMid, y1b + 8, osBoja, 1, [10, 4, 2, 4]);
 
-  // Sedlasti spoj (prodor valjaka)
   ctx.save();
   ctx.strokeStyle = crvena;
   ctx.lineWidth = 2;
@@ -1481,48 +1551,40 @@ function crtajKruzniTKomad(D1, L, D2, B, kut) {
   ctx.stroke();
   ctx.restore();
 
-  // Oznaka kuta odvojka
   tekst(ctx, xBL - 18, y1t - 18, `${fmtDim(kut)}°`, siva, "bold 10px Arial");
 
-  // Kota D1 lijevo (rotirana 90)
   const xkd1 = 35;
   linija(ctx, x1, y1t, xkd1 - 8, y1t, siva, 1);
   linija(ctx, x1, y1b, xkd1 - 8, y1b, siva, 1);
   strelica(ctx, xkd1, y1t, xkd1, y1b, siva, 1, true);
   tekst(ctx, xkd1 - 12, cy, `D1 = ${fmtDim(D1)}`, siva, "bold 10px Arial", 90);
 
-  // Kota L dolje
   const ykl = 378;
   linija(ctx, x1, y1b, x1, ykl + 8, siva, 1);
   linija(ctx, x2, y1b, x2, ykl + 8, siva, 1);
   strelica(ctx, x1, ykl, x2, ykl, siva, 1, true);
   tekst(ctx, xMid, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 10px Arial");
 
-  // Kota D2 gore
   const ykd2 = 82;
   linija(ctx, xBL, yBranchTop, xBL, ykd2 - 8, siva, 1);
   linija(ctx, xBR, yBranchTop, xBR, ykd2 - 8, siva, 1);
   strelica(ctx, xBL, ykd2, xBR, ykd2, siva, 1, true);
   tekst(ctx, xMid, ykd2 - 13, `D2 = ${fmtDim(D2)}`, siva, "bold 10px Arial");
 
-  // Kota B desno van crteza (od osi glavne cijevi do vrha odvojka)
   const xkb = 345;
   linija(ctx, xBR, yBranchTop, xkb + 8, yBranchTop, siva, 1);
   linija(ctx, x2 + 14, cy, xkb + 8, cy, osBoja, 1, [4, 4]);
   strelica(ctx, xkb, yBranchTop, xkb, cy, siva, 1, true);
   tekst(ctx, xkb - 12, (yBranchTop + cy) / 2, `B = ${fmtDim(B)}`, siva, "bold 10px Arial", 90);
 
-  // Desni pogled (bocni pogled u smjeru osi glavne cijevi)
   const cxEnd = 470;
   const yInt = cy - Math.sqrt(r1 * r1 - r2 * r2);
 
   linija(ctx, cxEnd - r1 - 10, cy, cxEnd + r1 + 10, cy, osBoja, 1, [10, 4, 2, 4]);
   linija(ctx, cxEnd, yBranchTop - 10, cxEnd, y1b + 10, osBoja, 1, [10, 4, 2, 4]);
 
-  // Glavni krug D1 (puna kruznica jer se prednji rub vidi u projekciji)
   kruznica(ctx, cxEnd, cy, r1, crvena, 3);
 
-  // Stijenke odvojka na bocnom pogledu
   const xb1 = cxEnd - r2, xb2 = cxEnd + r2;
   linija(ctx, xb1, yBranchTop, xb2, yBranchTop, crvena, 3);
   linija(ctx, xb1, yBranchTop, xb1, yInt, crvena, 3);
@@ -1540,57 +1602,68 @@ function izracunajKruzniTKomad() {
     const gus = citajBroj("k9-gus");
 
     if (Math.min(D1, L, D2, B, deb, gus) <= 0) {
-      throw new Error("D1, L, D2, B, debljina i gustoca moraju biti vece od nule.");
+      throw new Error("D1, L, D2, B, debljina i gustoća moraju biti veći od nule.");
     }
     if (D2 > D1) {
-      throw new Error("Promjer odvojka D2 ne moze biti veci od promjera glavne cijevi D1.");
+      throw new Error("Promjer odvojka D2 ne može biti veći od promjera glavne cijevi D1.");
     }
     if (kut < 15 || kut > 90) {
-      throw new Error("Kut odvojka mora biti izmedu 15 i 90 stupnjeva.");
+      throw new Error("Kut odvojka mora biti između 15 i 90 stupnjeva.");
     }
 
-    const R1 = D1 / 2;
-    const R2 = D2 / 2;
     const alpha = (kut * Math.PI) / 180;
     const sinA = Math.sin(alpha);
     const cosA = Math.cos(alpha);
 
-    const sMax = (R1 + R2 * cosA) / sinA;
+    const maxPomak = unosUnutarnjihDimenzija ? 2 * deb : 0;
+    const R1Max = (D1 + maxPomak) / 2;
+    const R2Max = (D2 + maxPomak) / 2;
+
+    const sMax = (R1Max + R2Max * cosA) / sinA;
     if (B <= sMax) {
-      throw new Error("Visina odvojka B mora biti veca od prikljucne duljine na glavnoj cijevi.");
+      throw new Error("Visina odvojka B mora biti veća od priključne duljine na glavnoj cijevi.");
     }
 
-    const xHoleSpan = (2 * R2) / sinA;
+    const xHoleSpan = (2 * R2Max) / sinA;
     if (L < xHoleSpan) {
       throw new Error("Duljina glavne cijevi L je premala za zadani odvojak i kut.");
     }
 
-    let odvojakIzrez = 0;
-    let otvor = 0;
+    const pov = (d) => {
+      const d1 = D1 + d;
+      const d2 = D2 + d;
+      const r1 = d1 / 2;
+      const r2 = d2 / 2;
 
-    if (Math.abs(R1 - R2) < 1e-9) {
-      odvojakIzrez = (4 * R1 * R1) / sinA;
-      otvor = (4 * R1 * R1) / sinA;
-    } else {
-      odvojakIzrez =
-        (R2 / sinA) *
-        simpson((th) => Math.sqrt(R1 * R1 - R2 * R2 * Math.cos(th) ** 2), 0, 2 * Math.PI);
-      otvor =
-        ((R1 * R2 * R2) / sinA) *
-        simpson(
-          (th) => (Math.sin(th) ** 2) / Math.sqrt(R1 * R1 - R2 * R2 * Math.cos(th) ** 2),
-          0,
-          2 * Math.PI
-        );
-    }
+      let odvojakIzrez = 0;
+      let otvor = 0;
 
-    const povGlavna = Math.PI * D1 * L - otvor;
-    const povOdvojak = Math.PI * D2 * B - odvojakIzrez;
-    const povrsina = (povGlavna + povOdvojak) / 1_000_000;
-    const masa = povrsina * (deb / 1000) * gus;
+      if (Math.abs(r1 - r2) < 1e-9) {
+        odvojakIzrez = (4 * r1 * r1) / sinA;
+        otvor = (4 * r1 * r1) / sinA;
+      } else {
+        odvojakIzrez =
+          (r2 / sinA) *
+          simpson((th) => Math.sqrt(r1 * r1 - r2 * r2 * Math.cos(th) ** 2), 0, 2 * Math.PI);
+        otvor =
+          ((r1 * r2 * r2) / sinA) *
+          simpson(
+            (th) => (Math.sin(th) ** 2) / Math.sqrt(r1 * r1 - r2 * r2 * Math.cos(th) ** 2),
+            0,
+            2 * Math.PI
+          );
+      }
 
-    document.getElementById("k9-pov").textContent = `${formatBroj(povrsina, 3)} m²`;
-    document.getElementById("k9-mas").textContent = `${formatBroj(masa, 3)} kg`;
+      const povGlavna = Math.PI * d1 * L - otvor;
+      const povOdvojak = Math.PI * d2 * B - odvojakIzrez;
+      return (povGlavna + povOdvojak) / 1_000_000;
+    };
+
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k9", povLima, povVanjska, masa);
     sakrijGresku("k9-err");
     crtajKruzniTKomad(D1, L, D2, B, kut);
   } catch (err) {
@@ -1612,7 +1685,6 @@ function crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut) {
   const siva = "#555555";
   const osBoja = "#888888";
 
-  // 1. Lijevi pogled (H1, L, H2, B)
   const x1 = 65, x2 = 315;
   const xMid = (x1 + x2) / 2;
   const yTop = 225, yBot = 345;
@@ -1620,7 +1692,6 @@ function crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut) {
   const yBranchTop = 105;
   const xBL = xMid - 40, xBR = xMid + 40;
 
-  // Centralne osi na lijevom pogledu (kao na tocki 9)
   linija(ctx, x1 - 14, cyMain, x2 + 14, cyMain, osBoja, 1, [10, 4, 2, 4]);
   linija(ctx, xMid, yBranchTop - 12, xMid, yBot + 8, osBoja, 1, [10, 4, 2, 4]);
 
@@ -1630,44 +1701,37 @@ function crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut) {
   linija(ctx, x2, yTop, x2, yBot, crvena, 3);
   linija(ctx, x1, yBot, x2, yBot, crvena, 3);
 
-  // Odvojak H2 x B
   linija(ctx, xBL, yBranchTop, xBL, yTop, crvena, 3);
   linija(ctx, xBR, yBranchTop, xBR, yTop, crvena, 3);
   linija(ctx, xBL, yBranchTop, xBR, yBranchTop, crvena, 3);
   linija(ctx, xBL, yTop, xBR, yTop, crvena, 1);
 
-  // Oznaka kuta
   tekst(ctx, xBL - 18, yTop - 18, `${fmtDim(kut)}°`, siva, "bold 10px Arial");
 
-  // Kota H1 lijevo (rotirana 90)
   const xkw1 = 35;
   linija(ctx, x1, yTop, xkw1 - 8, yTop, siva, 1);
   linija(ctx, x1, yBot, xkw1 - 8, yBot, siva, 1);
   strelica(ctx, xkw1, yTop, xkw1, yBot, siva, 1, true);
   tekst(ctx, xkw1 - 12, cyMain, `H1 = ${fmtDim(H1)}`, siva, "bold 10px Arial", 90);
 
-  // Kota L dolje
   const ykl = 380;
   linija(ctx, x1, yBot, x1, ykl + 8, siva, 1);
   linija(ctx, x2, yBot, x2, ykl + 8, siva, 1);
   strelica(ctx, x1, ykl, x2, ykl, siva, 1, true);
   tekst(ctx, xMid, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 10px Arial");
 
-  // Kota H2 gore
   const ykw2 = 72;
   linija(ctx, xBL, yBranchTop, xBL, ykw2 - 8, siva, 1);
   linija(ctx, xBR, yBranchTop, xBR, ykw2 - 8, siva, 1);
   strelica(ctx, xBL, ykw2, xBR, ykw2, siva, 1, true);
   tekst(ctx, xMid, ykw2 - 13, `H2 = ${fmtDim(H2)}`, siva, "bold 10px Arial");
 
-  // Kota B desno od odvojka (od stijenke glavnog kanala)
   const xkb = 262;
   linija(ctx, xBR, yBranchTop, xkb + 8, yBranchTop, siva, 1);
   linija(ctx, xBR, yTop, xkb + 8, yTop, siva, 1);
   strelica(ctx, xkb, yBranchTop, xkb, yTop, siva, 1, true);
   tekst(ctx, xkb - 12, (yBranchTop + yTop) / 2, `B = ${fmtDim(B)}`, siva, "bold 10px Arial", 90);
 
-  // 2. Desni pogled - bocni pogled u smjeru osi glavnog kanala (W1, H1, W2, B)
   const xr1 = 400, xr2 = 530;
   const cxR = (xr1 + xr2) / 2;
   const xb1 = cxR - 45, xb2 = cxR + 45;
@@ -1676,18 +1740,15 @@ function crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut) {
   linija(ctx, cxR, yBranchTop - 12, cxR, yBot + 8, osBoja, 1, [10, 4, 2, 4]);
   pravokutnik(ctx, xr1, yTop, xr2, yBot, crvena, 3);
 
-  // Odvojak W2 x B prema gore
   linija(ctx, xb1, yBranchTop, xb1, yTop, crvena, 3);
   linija(ctx, xb2, yBranchTop, xb2, yTop, crvena, 3);
   linija(ctx, xb1, yBranchTop, xb2, yBranchTop, crvena, 3);
 
-  // Kota W1 dolje
   linija(ctx, xr1, yBot, xr1, ykl + 8, siva, 1);
   linija(ctx, xr2, yBot, xr2, ykl + 8, siva, 1);
   strelica(ctx, xr1, ykl, xr2, ykl, siva, 1, true);
   tekst(ctx, cxR, ykl - 13, `W1 = ${fmtDim(W1)}`, siva, "bold 10px Arial");
 
-  // Kota W2 gore
   linija(ctx, xb1, yBranchTop, xb1, ykw2 - 8, siva, 1);
   linija(ctx, xb2, yBranchTop, xb2, ykw2 - 8, siva, 1);
   strelica(ctx, xb1, ykw2, xb2, ykw2, siva, 1, true);
@@ -1707,35 +1768,42 @@ function izracunajPravokutniTKomad() {
     const gus = citajBroj("k10-gus");
 
     if (Math.min(W1, H1, L, W2, H2, B, deb, gus) <= 0) {
-      throw new Error("Sve vrijednosti moraju biti vece od nule.");
+      throw new Error("Sve vrijednosti moraju biti veće od nule.");
     }
     if (W2 > W1) {
-      throw new Error("Sirina odvojka W2 ne moze biti veca od sirine glavnog kanala W1.");
+      throw new Error("Širina odvojka W2 ne može biti veća od širine glavnog kanala W1.");
     }
     if (kut < 15 || kut > 90) {
-      throw new Error("Kut odvojka mora biti izmedu 15 i 90 stupnjeva.");
+      throw new Error("Kut odvojka mora biti između 15 i 90 stupnjeva.");
     }
 
     const alpha = (kut * Math.PI) / 180;
     const sinA = Math.sin(alpha);
     const cotA = Math.cos(alpha) / sinA;
 
-    if (L < H2 / sinA) {
+    const maxPomak = unosUnutarnjihDimenzija ? 2 * deb : 0;
+    const H2Max = H2 + maxPomak;
+
+    if (L < H2Max / sinA) {
       throw new Error("Duljina glavnog kanala L je premala za dubinu odvojka H2 pod zadanim kutom.");
     }
-    if (B <= (H2 / 2) * cotA) {
+    if (B <= (H2Max / 2) * cotA) {
       throw new Error("Duljina odvojka B je premala za zadani kut i dubinu H2.");
     }
 
-    const povGlavni = 2 * (W1 + H1) * L;
-    const povOdvojak = 2 * (W2 + H2) * B;
-    const otvor = (W2 * H2) / sinA;
+    const pov = (d) => {
+      const w1 = W1 + d, h1 = H1 + d, w2 = W2 + d, h2 = H2 + d;
+      const povGlavni = 2 * (w1 + h1) * L;
+      const povOdvojak = 2 * (w2 + h2) * B;
+      const otvor = (w2 * h2) / sinA;
+      return (povGlavni + povOdvojak - otvor) / 1_000_000;
+    };
 
-    const povrsina = (povGlavni + povOdvojak - otvor) / 1_000_000;
-    const masa = povrsina * (deb / 1000) * gus;
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
 
-    document.getElementById("k10-pov").textContent = `${formatBroj(povrsina, 3)} m²`;
-    document.getElementById("k10-mas").textContent = `${formatBroj(masa, 3)} kg`;
+    prikaziRezultate("k10", povLima, povVanjska, masa);
     sakrijGresku("k10-err");
     crtajPravokutniTKomad(W1, H1, L, W2, H2, B, kut);
   } catch (err) {
@@ -1772,7 +1840,6 @@ function crtajKutnoKoljeno(A, B, W1, H1, W2, H2) {
   const siva = "#555555";
   const osBoja = "#888888";
 
-  // 1. Lijevi pogled (statican crtez: ulaz W1 = 80% duljine B)
   const xVan = 78;
   const xKraj = 308;
   const xUnu = 262;
@@ -1781,7 +1848,6 @@ function crtajKutnoKoljeno(A, B, W1, H1, W2, H2) {
   const yBot = 335;
   const yUnu = 278;
 
-  // Centralne osi na lijevom pogledu (vertikalna i horizontalna os koljena)
   const xMidIn = (xVan + xUnu) / 2;
   const yMidOut = (yTop + yUnu) / 2;
   linija(ctx, xMidIn, yBot + 8, xMidIn, yMidOut, osBoja, 1, [10, 4, 2, 4]);
@@ -1794,31 +1860,26 @@ function crtajKutnoKoljeno(A, B, W1, H1, W2, H2) {
   linija(ctx, xUnu, yUnu, xUnu, yBot, crvena, 3);
   linija(ctx, xVan, yBot, xUnu, yBot, crvena, 3);
 
-  // Kota A (cijela vertikalna duljina lijevo)
   linija(ctx, xVan, yTop, 30, yTop, siva, 1);
   linija(ctx, xVan, yBot, 30, yBot, siva, 1);
   strelica(ctx, 36, yTop, 36, yBot, siva, 1, true);
   tekst(ctx, 22, (yTop + yBot) / 2, `A = ${fmtDim(A)}`, siva, "bold 10px Arial", 90);
 
-  // Kota B (cijela horizontalna duljina gore)
   linija(ctx, xVan, yTop, xVan, 42, siva, 1);
   linija(ctx, xKraj, yTop, xKraj, 42, siva, 1);
   strelica(ctx, xVan, 50, xKraj, 50, siva, 1, true);
   tekst(ctx, (xVan + xKraj) / 2, 37, `B = ${fmtDim(B)}`, siva, "bold 10px Arial");
 
-  // Kota W1 (ulazna sirina dolje)
   linija(ctx, xVan, yBot, xVan, 374, siva, 1);
   linija(ctx, xUnu, yBot, xUnu, 374, siva, 1);
   strelica(ctx, xVan, 366, xUnu, 366, siva, 1, true);
   tekst(ctx, xMidIn, 353, `W1 = ${fmtDim(W1)}`, siva, "bold 10px Arial");
 
-  // Kota W2 (izlazna duzina na desnom otvoru)
   linija(ctx, xKraj, yTop, 344, yTop, siva, 1);
   linija(ctx, xKraj, yUnu, 344, yUnu, siva, 1);
   strelica(ctx, 336, yTop, 336, yUnu, siva, 1, true);
   tekst(ctx, 323, yMidOut, `W2 = ${fmtDim(W2)}`, siva, "bold 10px Arial", 90);
 
-  // 2. Desni pogled (statican pravokutnik s centralnom osi i isprekidanom linijom na yUnu)
   const xr1 = 420;
   const xr2 = 506;
   const cxR = (xr1 + xr2) / 2;
@@ -1827,13 +1888,11 @@ function crtajKutnoKoljeno(A, B, W1, H1, W2, H2) {
   pravokutnik(ctx, xr1, yTop, xr2, yBot, crvena, 3);
   linija(ctx, xr1, yUnu, xr2, yUnu, crvena, 2, [10, 6]);
 
-  // Kota H1 (ulazna visina dolje)
   linija(ctx, xr1, yBot, xr1, 374, siva, 1);
   linija(ctx, xr2, yBot, xr2, 374, siva, 1);
   strelica(ctx, xr1, 366, xr2, 366, siva, 1, true);
   tekst(ctx, cxR, 353, `H1 = ${fmtDim(H1)}`, siva, "bold 10px Arial");
 
-  // Kota H2 (izlazna visina gore)
   linija(ctx, xr1, yTop, xr1, 42, siva, 1);
   linija(ctx, xr2, yTop, xr2, 42, siva, 1);
   strelica(ctx, xr1, 50, xr2, 50, siva, 1, true);
@@ -1852,42 +1911,54 @@ function izracunajKutnoKoljeno() {
     const gus = citajBroj("k11-gus");
 
     if (Math.min(A, B, W1, H1, W2, H2, deb, gus) <= 0) {
-      throw new Error("Sve vrijednosti moraju biti vece od nule.");
-    }
-    if (W1 >= B) {
-      throw new Error("Ulazna sirina W1 mora biti manja od ukupne horizontalne duljine B.");
-    }
-    if (W2 >= A) {
-      throw new Error("Izlazna duzina W2 mora biti manja od ukupne vertikalne duljine A.");
+      throw new Error("Sve vrijednosti moraju biti veće od nule.");
     }
 
-    const Hm = (H1 + H2) / 2;
+    const maxPomakPresjek = unosUnutarnjihDimenzija ? 2 * deb : 0;
+    const maxPomakDuljina = unosUnutarnjihDimenzija ? deb : 0;
 
-    // 2 bocne L-stranice (triangulacija u 3D za tocan izracun i kad su H1 != H2)
-    const p1 = [0, 0, H1 / 2];
-    const p2 = [W1, 0, H1 / 2];
-    const p3 = [W1, A - W2, Hm / 2];
-    const p4 = [0, A, Hm / 2];
-    const p5 = [B, A - W2, H2 / 2];
-    const p6 = [B, A, H2 / 2];
+    if (W1 + maxPomakPresjek >= B + maxPomakDuljina) {
+      throw new Error("Ulazna širina W1 mora biti manja od ukupne horizontalne duljine B.");
+    }
+    if (W2 + maxPomakPresjek >= A + maxPomakDuljina) {
+      throw new Error("Izlazna duljina W2 mora biti manja od ukupne vertikalne duljine A.");
+    }
 
-    const jednaBocna =
-      povrsinaTrokuta3D(p1, p2, p3) +
-      povrsinaTrokuta3D(p1, p3, p4) +
-      povrsinaTrokuta3D(p3, p5, p6) +
-      povrsinaTrokuta3D(p3, p6, p4);
+    const pov = (d) => {
+      const a = A + 0.5 * d;
+      const b = B + 0.5 * d;
+      const w1 = W1 + d;
+      const h1 = H1 + d;
+      const w2 = W2 + d;
+      const h2 = H2 + d;
+      const hm = (h1 + h2) / 2;
 
-    // 4 obodne stijenke (lijeva vanjska, gornja vanjska, unutarnja vertikalna, unutarnja horizontalna)
-    const zidLijevi = povrsinaZida(A, H1, Hm);
-    const zidGornji = povrsinaZida(B, Hm, H2);
-    const zidUnuVert = povrsinaZida(A - W2, H1, Hm);
-    const zidUnuHor = povrsinaZida(B - W1, Hm, H2);
+      const p1 = [0, 0, h1 / 2];
+      const p2 = [w1, 0, h1 / 2];
+      const p3 = [w1, a - w2, hm / 2];
+      const p4 = [0, a, hm / 2];
+      const p5 = [b, a - w2, h2 / 2];
+      const p6 = [b, a, h2 / 2];
 
-    const oplosje = (2 * jednaBocna + zidLijevi + zidGornji + zidUnuVert + zidUnuHor) / 1_000_000;
-    const masa = oplosje * (deb / 1000) * gus;
+      const jednaBocna =
+        povrsinaTrokuta3D(p1, p2, p3) +
+        povrsinaTrokuta3D(p1, p3, p4) +
+        povrsinaTrokuta3D(p3, p5, p6) +
+        povrsinaTrokuta3D(p3, p6, p4);
 
-    document.getElementById("k11-pov").textContent = `${formatBroj(oplosje, 3)} m²`;
-    document.getElementById("k11-mas").textContent = `${formatBroj(masa, 3)} kg`;
+      const zidLijevi = povrsinaZida(a, h1, hm);
+      const zidGornji = povrsinaZida(b, hm, h2);
+      const zidUnuVert = povrsinaZida(a - w2, h1, hm);
+      const zidUnuHor = povrsinaZida(b - w1, hm, h2);
+
+      return (2 * jednaBocna + zidLijevi + zidGornji + zidUnuVert + zidUnuHor) / 1_000_000;
+    };
+
+    const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
+    const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
+    const masa = povLima * (deb / 1000) * gus;
+
+    prikaziRezultate("k11", povLima, povVanjska, masa);
     sakrijGresku("k11-err");
     crtajKutnoKoljeno(A, B, W1, H1, W2, H2);
   } catch (err) {
@@ -1942,7 +2013,7 @@ function postaviZum() {
 }
 
 // ==========================================
-// POVEZIVANJE DOGADAJA I POCETNI IZRACUN
+// POVEZIVANJE DOGAĐAJA I POČETNI IZRAČUN
 // ==========================================
 
 function azurirajMaterijal(selectEl, inputEl, fokusiraj = false) {
@@ -1959,6 +2030,7 @@ function azurirajMaterijal(selectEl, inputEl, fokusiraj = false) {
 }
 
 function poveziKalkulator(sekcijaId, gumbId, funkcija) {
+  sviKalkulatori.push(funkcija);
   document.getElementById(gumbId).addEventListener("click", funkcija);
   const sekcija = document.getElementById(sekcijaId);
 
@@ -1986,6 +2058,7 @@ function poveziKalkulator(sekcijaId, gumbId, funkcija) {
 
 window.addEventListener("DOMContentLoaded", () => {
   postaviZum();
+  postaviNacinDimenzija();
   poveziKalkulator("kanal", "k1-btn", izracunajKanal);
   poveziKalkulator("koljeno", "k2-btn", izracunajKoljeno);
   poveziKalkulator("prav-prijelaz", "k3-btn", izracunajPravPrijelaz);
