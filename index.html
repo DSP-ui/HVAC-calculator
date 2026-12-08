@@ -14,12 +14,12 @@
         <a href="#kanal">1. Pravokutni ravni kanal</a>
         <a href="#koljeno">2. Koljeno pravokutnog kanala</a>
         <a href="#prav-prijelaz">3. Pravokutni prijelaz</a>
-        <a href="#kruzni-kanal">4. Kruzni ravni kanal</a>
-        <a href="#kruzno-koljeno">5. Koljeno kruznog kanala</a>
-        <a href="#kruzni-prijelaz">6. Kruzni prijelaz</a>
-        <a href="#prav-kruzni-prijelaz">7. Pravokutno-kruzni prijelaz</a>
+        <a href="#kruzni-kanal">4. Kružni ravni kanal</a>
+        <a href="#kruzno-koljeno">5. Koljeno kružnog kanala</a>
+        <a href="#kruzni-prijelaz">6. Kružni prijelaz</a>
+        <a href="#prav-kruzni-prijelaz">7. Pravokutno-kružni prijelaz</a>
         <a href="#s-komad">8. S-komad / Etage (Offset)</a>
-        <a href="#kruzni-t-komad">9. Kruzni T-komad</a>
+        <a href="#kruzni-t-komad">9. Kružni T-komad</a>
         <a href="#pravokutni-t-komad">10. Pravokutni T-komad</a>
         <a href="#kutno-koljeno">11. Kutno koljeno pravokutnog kanala</a>
       </nav>
@@ -28,7 +28,19 @@
         <div class="zoom-controls">
           <button id="zoom-out" type="button" title="Smanji zum">-</button>
           <button id="zoom-reset" type="button" title="Vrati na 100%">100%</button>
-          <button id="zoom-in" type="button" title="Povecaj zum">+</button>
+          <button id="zoom-in" type="button" title="Povećaj zum">+</button>
+        </div>
+      </div>
+
+      <div class="mode-box">
+        <div class="nav-subtitle">NAČIN UNOSA DIMENZIJA</div>
+        <div class="mode-buttons">
+          <button id="dim-mode-internal" class="mode-btn is-internal is-active" type="button" aria-pressed="true">
+            Definiranje unutarnjih dimenzija - izračun prema srednjoj liniji limova
+          </button>
+          <button id="dim-mode-external" class="mode-btn is-external" type="button" aria-pressed="false">
+            Definiranje vanjskih dimenzija - izračun prema vanjskim dimenzijama limova
+          </button>
         </div>
       </div>
     </aside>
@@ -47,28 +59,38 @@
               <fieldset class="group-box">
                 <legend>ULAZNI PODACI</legend>
                 <div class="input-row"><label for="k1-A">A - Visina kanala (mm)</label><input id="k1-A" type="text" inputmode="decimal" value="400" /></div>
-                <div class="input-row"><label for="k1-B">B - Sirina kanala (mm)</label><input id="k1-B" type="text" inputmode="decimal" value="300" /></div>
+                <div class="input-row"><label for="k1-B">B - Širina kanala (mm)</label><input id="k1-B" type="text" inputmode="decimal" value="300" /></div>
                 <div class="input-row"><label for="k1-C">C - Duljina kanala (mm)</label><input id="k1-C" type="text" inputmode="decimal" value="1000" /></div>
                 <div class="input-row"><label for="k1-deb">Debljina lima (mm)</label><input id="k1-deb" type="text" inputmode="decimal" value="0.75" /></div>
                 <div class="input-row">
                   <label for="k1-mat">Materijal</label>
                   <select id="k1-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k1-gus">Gustoca materijala (kg/m³)</label><input id="k1-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k1-gus">Gustoća materijala (kg/m³)</label><input id="k1-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k1-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k1-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k1-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k1-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k1-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k1-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k1-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k1-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
@@ -86,7 +108,7 @@
                 <legend>ULAZNI PODACI</legend>
                 <div class="input-row"><label for="k2-A">A - Ulazni ravni dio (mm)</label><input id="k2-A" type="text" inputmode="decimal" value="150" /></div>
                 <div class="input-row"><label for="k2-B">B - Izlazni ravni dio (mm)</label><input id="k2-B" type="text" inputmode="decimal" value="50" /></div>
-                <div class="input-row"><label for="k2-W">W - Sirina kanala (mm)</label><input id="k2-W" type="text" inputmode="decimal" value="300" /></div>
+                <div class="input-row"><label for="k2-W">W - Širina kanala (mm)</label><input id="k2-W" type="text" inputmode="decimal" value="300" /></div>
                 <div class="input-row"><label for="k2-H">H - Visina kanala (mm)</label><input id="k2-H" type="text" inputmode="decimal" value="400" /></div>
                 <div class="input-row"><label for="k2-R">R - Unutarnji radijus (mm)</label><input id="k2-R" type="text" inputmode="decimal" value="100" /></div>
                 <div class="input-row"><label for="k2-kut">Kut koljena (°)</label><input id="k2-kut" type="text" inputmode="decimal" value="90" /></div>
@@ -94,22 +116,32 @@
                 <div class="input-row">
                   <label for="k2-mat">Materijal</label>
                   <select id="k2-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k2-gus">Gustoca materijala (kg/m³)</label><input id="k2-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k2-gus">Gustoća materijala (kg/m³)</label><input id="k2-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k2-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k2-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k2-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k2-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k2-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k2-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k2-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k2-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
@@ -125,43 +157,53 @@
             <div class="panel">
               <fieldset class="group-box">
                 <legend>ULAZNI PODACI</legend>
-                <div class="input-row"><label for="k3-A1">A1 - Ulazna sirina (mm)</label><input id="k3-A1" type="text" inputmode="decimal" value="100" /></div>
+                <div class="input-row"><label for="k3-A1">A1 - Ulazna širina (mm)</label><input id="k3-A1" type="text" inputmode="decimal" value="100" /></div>
                 <div class="input-row"><label for="k3-B1">B1 - Ulazna visina (mm)</label><input id="k3-B1" type="text" inputmode="decimal" value="75" /></div>
-                <div class="input-row"><label for="k3-A2">A2 - Izlazna sirina (mm)</label><input id="k3-A2" type="text" inputmode="decimal" value="250" /></div>
+                <div class="input-row"><label for="k3-A2">A2 - Izlazna širina (mm)</label><input id="k3-A2" type="text" inputmode="decimal" value="250" /></div>
                 <div class="input-row"><label for="k3-B2">B2 - Izlazna visina (mm)</label><input id="k3-B2" type="text" inputmode="decimal" value="225" /></div>
                 <div class="input-row"><label for="k3-L">L - Duljina prijelaza (mm)</label><input id="k3-L" type="text" inputmode="decimal" value="500" /></div>
                 <div class="input-row"><label for="k3-L1">L1 - Ulazni ravni nastavak (mm)</label><input id="k3-L1" type="text" inputmode="decimal" value="50" /></div>
                 <div class="input-row"><label for="k3-L2">L2 - Izlazni ravni nastavak (mm)</label><input id="k3-L2" type="text" inputmode="decimal" value="50" /></div>
-                <div class="input-row"><label for="k3-ey">ey - Pomak po sirini (mm)</label><input id="k3-ey" type="text" inputmode="decimal" value="0" /></div>
+                <div class="input-row"><label for="k3-ey">ey - Pomak po širini (mm)</label><input id="k3-ey" type="text" inputmode="decimal" value="0" /></div>
                 <div class="input-row"><label for="k3-ez">ez - Pomak po visini (mm)</label><input id="k3-ez" type="text" inputmode="decimal" value="0" /></div>
                 <div class="input-row"><label for="k3-deb">Debljina lima (mm)</label><input id="k3-deb" type="text" inputmode="decimal" value="0.75" /></div>
                 <div class="input-row">
                   <label for="k3-mat">Materijal</label>
                   <select id="k3-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k3-gus">Gustoca materijala (kg/m³)</label><input id="k3-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k3-gus">Gustoća materijala (kg/m³)</label><input id="k3-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k3-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k3-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k3-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k3-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k3-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k3-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k3-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k3-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
         </section>
 
-        <!-- 4. KRUZNI RAVNI KANAL -->
+        <!-- 4. KRUŽNI RAVNI KANAL -->
         <section id="kruzni-kanal" class="calc-card">
-          <div class="calc-header">4. KRUZNI RAVNI KANAL</div>
+          <div class="calc-header">4. KRUŽNI RAVNI KANAL</div>
           <div class="calc-body">
             <div class="canvas-wrap">
               <canvas id="k4-canvas" width="550" height="410"></canvas>
@@ -175,30 +217,40 @@
                 <div class="input-row">
                   <label for="k4-mat">Materijal</label>
                   <select id="k4-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k4-gus">Gustoca materijala (kg/m³)</label><input id="k4-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k4-gus">Gustoća materijala (kg/m³)</label><input id="k4-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k4-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k4-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k4-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k4-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k4-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k4-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k4-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k4-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
         </section>
 
-        <!-- 5. KOLJENO KRUZNOG KANALA -->
+        <!-- 5. KOLJENO KRUŽNOG KANALA -->
         <section id="kruzno-koljeno" class="calc-card">
-          <div class="calc-header">5. KOLJENO KRUZNOG KANALA</div>
+          <div class="calc-header">5. KOLJENO KRUŽNOG KANALA</div>
           <div class="calc-body">
             <div class="canvas-wrap">
               <canvas id="k5-canvas" width="550" height="430"></canvas>
@@ -215,30 +267,40 @@
                 <div class="input-row">
                   <label for="k5-mat">Materijal</label>
                   <select id="k5-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k5-gus">Gustoca materijala (kg/m³)</label><input id="k5-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k5-gus">Gustoća materijala (kg/m³)</label><input id="k5-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k5-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k5-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k5-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k5-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k5-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k5-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k5-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k5-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
         </section>
 
-        <!-- 6. KRUZNI PRIJELAZ -->
+        <!-- 6. KRUŽNI PRIJELAZ -->
         <section id="kruzni-prijelaz" class="calc-card">
-          <div class="calc-header">6. KRUZNI PRIJELAZ</div>
+          <div class="calc-header">6. KRUŽNI PRIJELAZ</div>
           <div class="calc-body">
             <div class="canvas-wrap">
               <canvas id="k6-canvas" width="610" height="450"></canvas>
@@ -251,36 +313,46 @@
                 <div class="input-row"><label for="k6-L">L - Duljina prijelaza (mm)</label><input id="k6-L" type="text" inputmode="decimal" value="500" /></div>
                 <div class="input-row"><label for="k6-L1">L1 - Ulazni ravni nastavak (mm)</label><input id="k6-L1" type="text" inputmode="decimal" value="50" /></div>
                 <div class="input-row"><label for="k6-L2">L2 - Izlazni ravni nastavak (mm)</label><input id="k6-L2" type="text" inputmode="decimal" value="50" /></div>
-                <div class="input-row"><label for="k6-ey">ey - Pomak po sirini (mm)</label><input id="k6-ey" type="text" inputmode="decimal" value="0" /></div>
+                <div class="input-row"><label for="k6-ey">ey - Pomak po širini (mm)</label><input id="k6-ey" type="text" inputmode="decimal" value="0" /></div>
                 <div class="input-row"><label for="k6-ez">ez - Pomak po visini (mm)</label><input id="k6-ez" type="text" inputmode="decimal" value="0" /></div>
                 <div class="input-row"><label for="k6-deb">Debljina lima (mm)</label><input id="k6-deb" type="text" inputmode="decimal" value="0.75" /></div>
                 <div class="input-row">
                   <label for="k6-mat">Materijal</label>
                   <select id="k6-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k6-gus">Gustoca materijala (kg/m³)</label><input id="k6-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k6-gus">Gustoća materijala (kg/m³)</label><input id="k6-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k6-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k6-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k6-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k6-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k6-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k6-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k6-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k6-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
         </section>
 
-        <!-- 7. PRAVOKUTNO-KRUZNI PRIJELAZ -->
+        <!-- 7. PRAVOKUTNO-KRUŽNI PRIJELAZ -->
         <section id="prav-kruzni-prijelaz" class="calc-card">
-          <div class="calc-header">7. PRAVOKUTNO-KRUZNI PRIJELAZ</div>
+          <div class="calc-header">7. PRAVOKUTNO-KRUŽNI PRIJELAZ</div>
           <div class="calc-body">
             <div class="canvas-wrap">
               <canvas id="k7-canvas" width="740" height="566"></canvas>
@@ -288,34 +360,44 @@
             <div class="panel">
               <fieldset class="group-box">
                 <legend>ULAZNI PODACI</legend>
-                <div class="input-row"><label for="k7-A">A - Sirina pravokutnika (mm)</label><input id="k7-A" type="text" inputmode="decimal" value="500" /></div>
+                <div class="input-row"><label for="k7-A">A - Širina pravokutnika (mm)</label><input id="k7-A" type="text" inputmode="decimal" value="500" /></div>
                 <div class="input-row"><label for="k7-B">B - Visina pravokutnika (mm)</label><input id="k7-B" type="text" inputmode="decimal" value="250" /></div>
-                <div class="input-row"><label for="k7-D">D - Promjer kruznice (mm)</label><input id="k7-D" type="text" inputmode="decimal" value="450" /></div>
+                <div class="input-row"><label for="k7-D">D - Promjer kružnice (mm)</label><input id="k7-D" type="text" inputmode="decimal" value="450" /></div>
                 <div class="input-row"><label for="k7-L">L - Duljina prijelaza (mm)</label><input id="k7-L" type="text" inputmode="decimal" value="325" /></div>
                 <div class="input-row"><label for="k7-L1">L1 - Ulazni ravni nastavak (mm)</label><input id="k7-L1" type="text" inputmode="decimal" value="50" /></div>
                 <div class="input-row"><label for="k7-L2">L2 - Izlazni ravni nastavak (mm)</label><input id="k7-L2" type="text" inputmode="decimal" value="50" /></div>
-                <div class="input-row"><label for="k7-ey">ey - Pomak po sirini (mm)</label><input id="k7-ey" type="text" inputmode="decimal" value="0" /></div>
+                <div class="input-row"><label for="k7-ey">ey - Pomak po širini (mm)</label><input id="k7-ey" type="text" inputmode="decimal" value="0" /></div>
                 <div class="input-row"><label for="k7-ez">ez - Pomak po visini (mm)</label><input id="k7-ez" type="text" inputmode="decimal" value="0" /></div>
                 <div class="input-row"><label for="k7-deb">Debljina lima (mm)</label><input id="k7-deb" type="text" inputmode="decimal" value="0.75" /></div>
                 <div class="input-row">
                   <label for="k7-mat">Materijal</label>
                   <select id="k7-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k7-gus">Gustoca materijala (kg/m³)</label><input id="k7-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k7-gus">Gustoća materijala (kg/m³)</label><input id="k7-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k7-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k7-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k7-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k7-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k7-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k7-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k7-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k7-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
@@ -331,7 +413,7 @@
             <div class="panel">
               <fieldset class="group-box">
                 <legend>ULAZNI PODACI</legend>
-                <div class="input-row"><label for="k8-W">W - Sirina kanala (mm)</label><input id="k8-W" type="text" inputmode="decimal" value="300" /></div>
+                <div class="input-row"><label for="k8-W">W - Širina kanala (mm)</label><input id="k8-W" type="text" inputmode="decimal" value="300" /></div>
                 <div class="input-row"><label for="k8-H">H - Visina kanala (mm)</label><input id="k8-H" type="text" inputmode="decimal" value="400" /></div>
                 <div class="input-row"><label for="k8-L">L - Duljina prijelaza (mm)</label><input id="k8-L" type="text" inputmode="decimal" value="600" /></div>
                 <div class="input-row"><label for="k8-E">E - Pomak osi / Etage (mm)</label><input id="k8-E" type="text" inputmode="decimal" value="200" /></div>
@@ -341,30 +423,40 @@
                 <div class="input-row">
                   <label for="k8-mat">Materijal</label>
                   <select id="k8-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k8-gus">Gustoca materijala (kg/m³)</label><input id="k8-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k8-gus">Gustoća materijala (kg/m³)</label><input id="k8-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k8-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k8-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k8-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k8-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k8-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k8-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k8-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k8-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
         </section>
 
-        <!-- 9. KRUZNI T-KOMAD -->
+        <!-- 9. KRUŽNI T-KOMAD -->
         <section id="kruzni-t-komad" class="calc-card">
-          <div class="calc-header">9. KRUZNI T-KOMAD</div>
+          <div class="calc-header">9. KRUŽNI T-KOMAD</div>
           <div class="calc-body">
             <div class="canvas-wrap">
               <canvas id="k9-canvas" width="590" height="430"></canvas>
@@ -381,22 +473,32 @@
                 <div class="input-row">
                   <label for="k9-mat">Materijal</label>
                   <select id="k9-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k9-gus">Gustoca materijala (kg/m³)</label><input id="k9-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k9-gus">Gustoća materijala (kg/m³)</label><input id="k9-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k9-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k9-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k9-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k9-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k9-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k9-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k9-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k9-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
@@ -412,10 +514,10 @@
             <div class="panel">
               <fieldset class="group-box">
                 <legend>ULAZNI PODACI</legend>
-                <div class="input-row"><label for="k10-W1">W1 - Sirina glavnog kanala (mm)</label><input id="k10-W1" type="text" inputmode="decimal" value="300" /></div>
+                <div class="input-row"><label for="k10-W1">W1 - Širina glavnog kanala (mm)</label><input id="k10-W1" type="text" inputmode="decimal" value="300" /></div>
                 <div class="input-row"><label for="k10-H1">H1 - Visina glavnog kanala (mm)</label><input id="k10-H1" type="text" inputmode="decimal" value="400" /></div>
                 <div class="input-row"><label for="k10-L">L - Duljina glavnog kanala (mm)</label><input id="k10-L" type="text" inputmode="decimal" value="500" /></div>
-                <div class="input-row"><label for="k10-W2">W2 - Sirina odvojka (mm)</label><input id="k10-W2" type="text" inputmode="decimal" value="200" /></div>
+                <div class="input-row"><label for="k10-W2">W2 - Širina odvojka (mm)</label><input id="k10-W2" type="text" inputmode="decimal" value="200" /></div>
                 <div class="input-row"><label for="k10-H2">H2 - Dubina odvojka (mm)</label><input id="k10-H2" type="text" inputmode="decimal" value="300" /></div>
                 <div class="input-row"><label for="k10-B">B - Duljina odvojka (mm)</label><input id="k10-B" type="text" inputmode="decimal" value="200" /></div>
                 <div class="input-row"><label for="k10-kut">Kut odvojka (°)</label><input id="k10-kut" type="text" inputmode="decimal" value="90" /></div>
@@ -423,22 +525,32 @@
                 <div class="input-row">
                   <label for="k10-mat">Materijal</label>
                   <select id="k10-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k10-gus">Gustoca materijala (kg/m³)</label><input id="k10-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k10-gus">Gustoća materijala (kg/m³)</label><input id="k10-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k10-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k10-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k10-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k10-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k10-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k10-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k10-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k10-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
@@ -456,30 +568,40 @@
                 <legend>ULAZNI PODACI</legend>
                 <div class="input-row"><label for="k11-A">A - Ukupna vertikalna duljina (mm)</label><input id="k11-A" type="text" inputmode="decimal" value="500" /></div>
                 <div class="input-row"><label for="k11-B">B - Ukupna horizontalna duljina (mm)</label><input id="k11-B" type="text" inputmode="decimal" value="500" /></div>
-                <div class="input-row"><label for="k11-W1">W1 - Ulazna sirina kanala (mm)</label><input id="k11-W1" type="text" inputmode="decimal" value="400" /></div>
+                <div class="input-row"><label for="k11-W1">W1 - Ulazna širina kanala (mm)</label><input id="k11-W1" type="text" inputmode="decimal" value="400" /></div>
                 <div class="input-row"><label for="k11-H1">H1 - Ulazna visina kanala (mm)</label><input id="k11-H1" type="text" inputmode="decimal" value="300" /></div>
-                <div class="input-row"><label for="k11-W2">W2 - Izlazna duzina kanala (mm)</label><input id="k11-W2" type="text" inputmode="decimal" value="400" /></div>
+                <div class="input-row"><label for="k11-W2">W2 - Izlazna duljina kanala (mm)</label><input id="k11-W2" type="text" inputmode="decimal" value="400" /></div>
                 <div class="input-row"><label for="k11-H2">H2 - Izlazna visina kanala (mm)</label><input id="k11-H2" type="text" inputmode="decimal" value="300" /></div>
                 <div class="input-row"><label for="k11-deb">Debljina lima (mm)</label><input id="k11-deb" type="text" inputmode="decimal" value="0.75" /></div>
                 <div class="input-row">
                   <label for="k11-mat">Materijal</label>
                   <select id="k11-mat" class="mat-select">
-                    <option value="7850" selected>Ugljicni celik</option>
-                    <option value="8000">Nehrdajuci celik</option>
+                    <option value="7850" selected>Ugljični čelik</option>
+                    <option value="8000">Nehrđajući čelik</option>
                     <option value="2700">Aluminij</option>
-                    <option value="manual">Rucni unos</option>
+                    <option value="manual">Ručni unos</option>
                   </select>
                 </div>
-                <div class="input-row"><label for="k11-gus">Gustoca materijala (kg/m³)</label><input id="k11-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
+                <div class="input-row"><label for="k11-gus">Gustoća materijala (kg/m³)</label><input id="k11-gus" type="text" inputmode="decimal" value="7850" disabled /></div>
               </fieldset>
 
-              <button id="k11-btn" class="calc-btn" type="button">IZRACUNAJ</button>
+              <button id="k11-btn" class="calc-btn" type="button">IZRAČUNAJ</button>
               <div id="k11-err" class="error-msg"></div>
 
               <fieldset class="group-box">
-                <legend>REZULTATI PRORACUNA</legend>
-                <div class="result-row"><span>VANJSKA POVRSINA:</span><strong id="k11-pov">0,000 m²</strong></div>
-                <div class="result-row"><span>MASA KOMADA:</span><strong id="k11-mas">0,000 kg</strong></div>
+                <legend>REZULTATI PRORAČUNA</legend>
+                <div class="result-row">
+                  <div class="result-label"><span>POVRŠINA LIMA:</span><small>potrebna količina lima za proizvodnju</small></div>
+                  <strong id="k11-lim">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>VANJSKA POVRŠINA:</span><small>površina za bojanje/izolaciju</small></div>
+                  <strong id="k11-pov">0,000 m²</strong>
+                </div>
+                <div class="result-row">
+                  <div class="result-label"><span>MASA KOMADA:</span></div>
+                  <strong id="k11-mas">0,000 kg</strong>
+                </div>
               </fieldset>
             </div>
           </div>
