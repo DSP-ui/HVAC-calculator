@@ -258,7 +258,7 @@ function crtajSlikuUOkvir(ctx, img, x, y, maxW, maxH) {
 
 const k1 = pripremiCanvas("k1-canvas");
 
-function crtajKanal(A, B, C) {
+function crtajKanal(W, H, L) {
   const { ctx, w, h } = k1;
   ocistiCanvas(ctx, w, h);
 
@@ -279,38 +279,38 @@ function crtajKanal(A, B, C) {
   linija(ctx, cxB, y1b - 10, cxB, y2b + 10, osBoja, 1, [10, 4, 2, 4]);
   pravokutnik(ctx, x1b, y1b, x2b, y2b, crvena, 3);
 
-  const ykc = 295;
-  linija(ctx, x1p, y2p, x1p, ykc + 8, siva, 1);
-  linija(ctx, x2p, y2p, x2p, ykc + 8, siva, 1);
-  strelica(ctx, x1p, ykc, x2p, ykc, siva, 1, true);
-  tekst(ctx, (x1p + x2p) / 2, ykc - 13, `C = ${fmtDim(C)}`, siva, "bold 11px Arial");
+  const ykl = 295;
+  linija(ctx, x1p, y2p, x1p, ykl + 8, siva, 1);
+  linija(ctx, x2p, y2p, x2p, ykl + 8, siva, 1);
+  strelica(ctx, x1p, ykl, x2p, ykl, siva, 1, true);
+  tekst(ctx, (x1p + x2p) / 2, ykl - 13, `L = ${fmtDim(L)}`, siva, "bold 11px Arial");
 
-  const ykb = 295;
-  linija(ctx, x1b, y2b, x1b, ykb + 8, siva, 1);
-  linija(ctx, x2b, y2b, x2b, ykb + 8, siva, 1);
-  strelica(ctx, x1b, ykb, x2b, ykb, siva, 1, true);
-  tekst(ctx, cxB, ykb - 13, `B = ${fmtDim(B)}`, siva, "bold 11px Arial");
+  const ykw = 295;
+  linija(ctx, x1b, y2b, x1b, ykw + 8, siva, 1);
+  linija(ctx, x2b, y2b, x2b, ykw + 8, siva, 1);
+  strelica(ctx, x1b, ykw, x2b, ykw, siva, 1, true);
+  tekst(ctx, cxB, ykw - 13, `W = ${fmtDim(W)}`, siva, "bold 11px Arial");
 
-  const xka = 480;
-  linija(ctx, x2b, y1b, xka + 8, y1b, siva, 1);
-  linija(ctx, x2b, y2b, xka + 8, y2b, siva, 1);
-  strelica(ctx, xka, y1b, xka, y2b, siva, 1, true);
-  tekst(ctx, xka - 12, cy, `A = ${fmtDim(A)}`, siva, "bold 11px Arial", 90);
+  const xkh = 480;
+  linija(ctx, x2b, y1b, xkh + 8, y1b, siva, 1);
+  linija(ctx, x2b, y2b, xkh + 8, y2b, siva, 1);
+  strelica(ctx, xkh, y1b, xkh, y2b, siva, 1, true);
+  tekst(ctx, xkh - 12, cy, `H = ${fmtDim(H)}`, siva, "bold 11px Arial", 90);
 }
 
 function izracunajKanal() {
   try {
-    const A = citajBroj("k1-A");
-    const B = citajBroj("k1-B");
-    const C = citajBroj("k1-C");
+    const W = citajBroj("k1-W");
+    const H = citajBroj("k1-H");
+    const L = citajBroj("k1-L");
     const deb = citajBroj("k1-deb");
     const gus = citajBroj("k1-gus");
 
-    if (Math.min(A, B, C, deb, gus) <= 0) {
+    if (Math.min(W, H, L, deb, gus) <= 0) {
       throw new Error("Sve vrijednosti moraju biti veće od nule.");
     }
 
-    const pov = (d) => (2 * ((A + d) + (B + d)) * C) / 1_000_000;
+    const pov = (d) => (2 * ((W + d) + (H + d)) * L) / 1_000_000;
 
     const povLima = unosUnutarnjihDimenzija ? pov(deb) : pov(0);
     const povVanjska = unosUnutarnjihDimenzija ? pov(2 * deb) : pov(0);
@@ -318,7 +318,7 @@ function izracunajKanal() {
 
     prikaziRezultate("k1", povLima, povVanjska, masa);
     sakrijGresku("k1-err");
-    crtajKanal(A, B, C);
+    crtajKanal(W, H, L);
   } catch (err) {
     prikaziGresku("k1-err", err.message);
   }
@@ -338,10 +338,10 @@ function crtajKoljeno(A, B, W, H, R, kut) {
   const siva = "#555555";
   const osBoja = "#888888";
 
-  const cx = 205;
-  const cy = 245;
-  const rVanjski = 150;
-  const rUnutarnji = 85;
+  const cx = 225;
+  const cy = 260;
+  const rVanjski = 172;
+  const rUnutarnji = 38;
   const rSrednji = (rVanjski + rUnutarnji) / 2;
 
   ctx.save();
@@ -363,13 +363,13 @@ function crtajKoljeno(A, B, W, H, R, kut) {
   ctx.restore();
 
   strelica(ctx, cx, cy, cx - rUnutarnji * 0.707, cy - rUnutarnji * 0.707, siva, 1, false);
-  tekst(ctx, cx + 24, cy - 30, `R = ${fmtDim(R)}`, siva, "bold 10px Arial");
-  tekst(ctx, cx - 122, cy - 122, `${fmtDim(kut)}°`, siva, "bold 11px Arial");
+  tekst(ctx, cx + 28, cy - 10, `R = ${fmtDim(R)}`, siva, "bold 10px Arial");
+  tekst(ctx, cx - 138, cy - 138, `${fmtDim(kut)}°`, siva, "bold 11px Arial");
 
   const xAvan = cx - rVanjski;
   const xAunu = cx - rUnutarnji;
   const xAsre = (xAvan + xAunu) / 2;
-  const yAdno = cy + 75;
+  const yAdno = cy + 65;
   linija(ctx, xAvan, cy, xAvan, yAdno, crvena, 3);
   linija(ctx, xAunu, cy, xAunu, yAdno, crvena, 3);
   linija(ctx, xAvan, yAdno, xAunu, yAdno, crvena, 3);
@@ -377,7 +377,7 @@ function crtajKoljeno(A, B, W, H, R, kut) {
   linija(ctx, xAsre, cy, xAsre, yAdno + 8, osBoja, 1, [10, 4, 2, 4]);
 
   const xPoc = cx;
-  const xKraj = cx + 75;
+  const xKraj = cx + 68;
   const yBsre = cy - rSrednji;
   linija(ctx, xPoc, cy - rVanjski, xKraj, cy - rVanjski, crvena, 3);
   linija(ctx, xPoc, cy - rUnutarnji, xKraj, cy - rUnutarnji, crvena, 3);
@@ -390,15 +390,15 @@ function crtajKoljeno(A, B, W, H, R, kut) {
   strelica(ctx, 26, cy, 26, yAdno, siva, 1, true);
   tekst(ctx, 14, (cy + yAdno) / 2, `A = ${fmtDim(A)}`, siva, "bold 10px Arial", 90);
 
-  linija(ctx, xPoc, cy - rVanjski, xPoc, 52, siva, 1);
-  linija(ctx, xKraj, cy - rVanjski, xKraj, 52, siva, 1);
-  strelica(ctx, xPoc, 60, xKraj, 60, siva, 1, true);
-  tekst(ctx, (xPoc + xKraj) / 2, 47, `B = ${fmtDim(B)}`, siva, "bold 10px Arial");
+  linija(ctx, xPoc, cy - rVanjski, xPoc, 48, siva, 1);
+  linija(ctx, xKraj, cy - rVanjski, xKraj, 48, siva, 1);
+  strelica(ctx, xPoc, 56, xKraj, 56, siva, 1, true);
+  tekst(ctx, (xPoc + xKraj) / 2, 43, `B = ${fmtDim(B)}`, siva, "bold 10px Arial");
 
-  linija(ctx, xAvan, yAdno, xAvan, 368, siva, 1);
-  linija(ctx, xAunu, yAdno, xAunu, 368, siva, 1);
-  strelica(ctx, xAvan, 360, xAunu, 360, siva, 1, true);
-  tekst(ctx, xAsre, 347, `W = ${fmtDim(W)}`, siva, "bold 10px Arial");
+  linija(ctx, xAvan, yAdno, xAvan, 372, siva, 1);
+  linija(ctx, xAunu, yAdno, xAunu, 372, siva, 1);
+  strelica(ctx, xAvan, 364, xAunu, 364, siva, 1, true);
+  tekst(ctx, xAsre, 351, `W = ${fmtDim(W)}`, siva, "bold 10px Arial");
 
   const xr1 = 365;
   const xr2 = 445;
@@ -410,10 +410,10 @@ function crtajKoljeno(A, B, W, H, R, kut) {
   linija(ctx, xr1, cy - rUnutarnji, xr2, cy - rUnutarnji, crvena, 2, [10, 6]);
   linija(ctx, xr1, cy, xr2, cy, crvena, 1);
 
-  linija(ctx, xr1, yAdno, xr1, 368, siva, 1);
-  linija(ctx, xr2, yAdno, xr2, 368, siva, 1);
-  strelica(ctx, xr1, 360, xr2, 360, siva, 1, true);
-  tekst(ctx, cxSide, 347, `H = ${fmtDim(H)}`, siva, "bold 10px Arial");
+  linija(ctx, xr1, yAdno, xr1, 372, siva, 1);
+  linija(ctx, xr2, yAdno, xr2, 372, siva, 1);
+  strelica(ctx, xr1, 364, xr2, 364, siva, 1, true);
+  tekst(ctx, cxSide, 351, `H = ${fmtDim(H)}`, siva, "bold 10px Arial");
 }
 
 function izracunajKoljeno() {
